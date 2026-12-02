@@ -249,6 +249,7 @@ class IndigoOrderPaintShops(models.Model):
 
     def write(self, vals):
         moving = "stage_id" in vals
+        late = self._indigo_late_painter_orders(vals)
         if moving:
             self._indigo_before_paint_move(vals)
         elif vals.get("painter_id"):
@@ -260,7 +261,81 @@ class IndigoOrderPaintShops(models.Model):
         res = super().write(vals)
         if moving:
             self._indigo_painter_for_stage(explicit="painter_id" in vals)
+        if late:
+            late._indigo_sync_late_painter_payout()
         return res
+
+    def _indigo_late_painter_orders(self, vals):
+        """Las ordenes a las que se les pone o cambia el pintor cuando ya
+        estan pintadas (Majela, 2-dic-2026).
+
+        Una puerta pintada en Indigo mientras la orden seguia en CNC salta a
+        instalacion al agendarla sin pasar por pintura: nadie pide el pintor
+        y su pago no se genera. Poner el pintor despues tiene que pagarle sin
+        devolver la orden a pintura.
+
+        Solo cuenta un cambio real de pintor (volver a guardar el mismo no
+        hace nada: hay ordenes viejas con pintor y sin pago a proposito) y
+        solo si la orden no viene ahora de una etapa de pintura (ese caso ya
+        lo paga la salida de pintura). Si la pintura ya se liquido a otro y
+        esta aprobada o pagada, no se deja cambiar: se corrige a mano.
+        """
+        if "painter_id" not in vals:
+            return self.browse()
+        new_id = vals.get("painter_id") or False
+        target = self.env["indigo.stage"].browse(vals["stage_id"]) if vals.get("stage_id") else None
+        paint_stages = self._indigo_paint_stages()
+        late = self.browse()
+        for order in self:
+            stage = target if target is not None else order.stage_id
+            if (order.cancelled_at or order.stage_id in paint_stages
+                    or stage.code not in PAINT_DONE_STAGE_CODES
+                    or order.painter_id.id == new_id):
+                continue
+            settled = self.env["indigo.payout.line"].sudo().search([
+                ("order_id", "=", order.id),
+                ("payout_id.contractor_type", "=", "painter"),
+                ("payout_id.state", "in", ("approved", "paid")),
+                ("payout_id.contractor_id", "!=", new_id),
+            ], limit=1)
+            if settled:
+                raise UserError(_(
+                    "The painting of %(order)s was already settled to %(who)s (%(ref)s). "
+                    "Fix that payout in Payments before changing the painter."
+                ) % {"order": order.name, "who": settled.payout_id.contractor_id.name,
+                     "ref": settled.payout_id.name})
+            late |= order
+        return late
+
+    def _indigo_sync_late_painter_payout(self):
+        """Deja el pago de pintura de cada orden con su pintor actual: quita
+        el borrador de quien ya no es y genera el del nuevo."""
+        Line = self.env["indigo.payout.line"].sudo()
+        for order in self:
+            removed = False
+            for line in Line.search([
+                ("order_id", "=", order.id),
+                ("payout_id.contractor_type", "=", "painter"),
+                ("payout_id.state", "=", "draft"),
+                ("payout_id.contractor_id", "!=", order.painter_id.id or False),
+            ]):
+                payout = line.payout_id
+                line.unlink()
+                if not payout.line_ids:
+                    payout.unlink()
+                removed = True
+            if not order.painter_id or order.cancelled_at:
+                if removed:
+                    order.sudo()._message_log(body=_(
+                        "Painter removed: the draft painting payout was removed too."))
+                continue
+            if order._indigo_has_painter_payout():
+                continue
+            order._create_painter_payout()
+            if order._indigo_has_painter_payout():
+                order.sudo()._message_log(body=_(
+                    "Painter set after painting: %(who)s, painting payout of $%(amount).2f generated."
+                ) % {"who": order.painter_id.name, "amount": order.total_painter_payout})
 
     def _indigo_before_paint_move(self, vals):
         """Antes de que una puerta salga de pintura hacia instalacion:

@@ -15,3 +15,4 @@ from . import test_indigo_costing
 from . import test_indigo_anota_settings
 from . import test_indigo_audit
 from . import test_indigo_database_lock
+from . import test_indigo_late_painter
