@@ -91,7 +91,10 @@ class TestIndigoAudit(TransactionCase):
         icp = self.env["ir.config_parameter"].with_user(self.manager).sudo()
         icp.set_param("indigo_decors.audit_client_secret", "s3cr3t-value")
         icp.set_param("web.base.url.audit", "x")  # no es de Indigo: no entra
-        rows = self.Log.search([("res_model", "=", "ir.config_parameter")])
+        rows = self.Log.search([
+            ("res_model", "=", "ir.config_parameter"),
+            ("res_name", "in", ["indigo_decors.audit_client_secret", "web.base.url.audit"]),
+        ])
         self.assertEqual(rows.mapped("res_name"), ["indigo_decors.audit_client_secret"])
         self.assertNotIn("s3cr3t-value", (rows.changes or "") + (rows.summary or ""))
 

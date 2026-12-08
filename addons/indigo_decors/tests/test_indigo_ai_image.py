@@ -14,6 +14,7 @@ PIXEL = base64.b64decode(
 )
 OUT_B64 = base64.b64encode(b"\xff\xd8\xff\xe0fake-jpeg").decode()
 KEY = "sk-test" + "A" * 40
+SVG_B64 = base64.b64encode(b"<svg onload='alert(1)'/>").decode()
 
 
 @tagged("indigo", "post_install", "-at_install")
@@ -142,3 +143,17 @@ class TestIndigoAiImage(TransactionCase):
     def test_save_refuses_garbage(self):
         with self.assertRaises(ValidationError):
             self.design.indigo_ai_save_image(self.att.id, "not base64!!", "x")
+        # Solo fotos de verdad: ni SVG ni bytes que no son lo que dicen ser.
+        with self.assertRaises(ValidationError):
+            self.design.indigo_ai_save_image(self.att.id, SVG_B64, "x", "image/svg+xml")
+        with self.assertRaises(ValidationError):
+            self.design.indigo_ai_save_image(self.att.id, SVG_B64, "x", "image/jpeg")
+
+    def test_only_formats_openai_takes_are_sent(self):
+        self.P.indigo_set_openai({"api_key": KEY})
+        gif = self.env["ir.attachment"].create({
+            "name": "ZZAI01-SD.gif", "mimetype": "image/gif", "res_model": "indigo.design",
+            "res_id": self.design.id, "datas": base64.b64encode(b"GIF89a"),
+        })
+        with self.assertRaisesRegex(UserError, "JPG, PNG or WebP"):
+            self.design.indigo_ai_enhance_image(gif.id, "x")

@@ -29,9 +29,19 @@ AI_MODEL = "gpt-image-2.6-sunburst"
 #: modelo, se repite una vez con "high".
 AI_QUALITY = "max"
 AI_QUALITY_FALLBACK = "high"
-AI_TIMEOUT = 300  # segundos: las ediciones complejas tardan hasta ~2 min
+#: Segundos (conectar, esperar la respuesta). Las ediciones complejas tardan
+#: hasta ~2 min. Debe quedar por debajo de los 300 s que el fetch de Node del
+#: panel espera las cabeceras: si no, el panel corta antes que Odoo.
+AI_TIMEOUT = (15, 240)
 AI_MAX_INPUT_BYTES = 14 * 1024 * 1024  # el data URL admite ~20 MB de texto
 AI_MAX_PROMPT = 4000
+#: Formatos que OpenAI acepta de entrada y que guardamos de salida.
+AI_IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+_MAGIC = {
+    "image/jpeg": lambda b: b[:3] == bytes([0xFF, 0xD8, 0xFF]),
+    "image/png": lambda b: b[:8] == bytes([0x89]) + b"PNG" + bytes([0x0D, 0x0A, 0x1A, 0x0A]),
+    "image/webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP",
+}
 _COLOR_TAIL = re.compile(r"-(white|bronze[_ ]eco|bronze|black|custom)$", re.I)
 
 #: Tarifas publicas por millon de tokens (USD) para estimar el coste.
@@ -94,8 +104,8 @@ class IndigoDesignAiImage(models.Model):
         )
         if not att:
             raise UserError(_("That photo does not belong to this design."))
-        if not (att.mimetype or "").startswith("image/"):
-            raise UserError(_("Only photos can be enhanced."))
+        if (att.mimetype or "") not in AI_IMAGE_TYPES:
+            raise UserError(_("Only JPG, PNG or WebP photos can be enhanced."))
         return att
 
     @api.model
@@ -154,6 +164,8 @@ class IndigoDesignAiImage(models.Model):
         try:
             status, data, text = self._indigo_ai_post(key, payload)
             err = ((data or {}).get("error") or {}) if isinstance(data, dict) else {}
+            # Solo se reintenta si OpenAI rechaza la calidad (responde al
+            # instante), asi el total no pasa de un AI_TIMEOUT.
             if status == 400 and "quality" in (
                 "%s %s" % (err.get("param") or "", err.get("message") or "")
             ).lower():
@@ -205,15 +217,15 @@ class IndigoDesignAiImage(models.Model):
         self.ensure_one()
         self._indigo_ai_assert_user()
         src = self._indigo_ai_attachment(attachment_id)
-        if not (mimetype or "").startswith("image/"):
-            raise ValidationError(_("Only photos can be saved here."))
+        if mimetype not in AI_IMAGE_TYPES:
+            raise ValidationError(_("Only JPG, PNG or WebP photos can be saved here."))
         try:
             raw = base64.b64decode(image_b64 or "", validate=True)
         except (ValueError, TypeError):
             raise ValidationError(_("The enhanced photo is damaged. Generate it again."))
-        if not raw:
-            raise ValidationError(_("The enhanced photo is empty. Generate it again."))
-        ext = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}.get(mimetype, "jpg")
+        if not raw or not _MAGIC[mimetype](raw):
+            raise ValidationError(_("The enhanced photo is damaged. Generate it again."))
+        ext = AI_IMAGE_TYPES[mimetype]
         base = re.sub(r"\.[^.]+$", "", src.name or self.code or "photo")
         # El color va al final (ID15-DD-ai-black.jpg): asi el panel lo
         # detecta y al cambiarle el color no quedan dos colores en el nombre.
