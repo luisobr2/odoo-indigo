@@ -27,6 +27,12 @@ ANOTA_URL_KEY = "indigo_decors.anota_url"
 ANOTA_DEFAULT_URL = "https://anota.lbencomo94.workers.dev"
 _ANOTA_PK = re.compile(r"^pk_[A-Za-z0-9_-]{8,64}$")
 
+#: Clave de OpenAI para "Enhance with AI" en las fotos del catalogo
+#: (8-dic-2026). Secreta: nunca vuelve al navegador, solo si esta puesta y
+#: sus ultimas 4 letras. El registro de actividad anota "(changed)".
+OPENAI_KEY = "indigo_decors.openai_api_key"
+_OPENAI_KEY_RE = re.compile(r"^sk-[A-Za-z0-9_-]{20,300}$")
+
 
 class IrConfigParameter(models.Model):
     _inherit = "ir.config_parameter"
@@ -125,3 +131,29 @@ class IrConfigParameter(models.Model):
                 raise ValidationError(_("Add the Anota project key before turning team notes on."))
             Sudo.set_param(ANOTA_ENABLED_KEY, "1" if vals["enabled"] else "0")
         return self._indigo_anota()
+
+    # ------------------------------------------------------------------
+    # Clave de OpenAI (mejorar fotos del catalogo con IA)
+    # ------------------------------------------------------------------
+
+    def _indigo_openai_key(self):
+        return (self.sudo().get_param(OPENAI_KEY, "") or "").strip()
+
+    @api.model
+    def indigo_get_openai(self):
+        """Si la clave esta puesta y sus ultimas 4 letras. Nunca la clave."""
+        self._indigo_assert_settings()
+        key = self._indigo_openai_key()
+        return {"configured": bool(key), "last4": key[-4:] if key else False}
+
+    @api.model
+    def indigo_set_openai(self, vals):
+        """vals: api_key (sk-...; vacia la quita). Gerencia u oficina."""
+        self._indigo_assert_settings()
+        vals = vals or {}
+        if "api_key" in vals:
+            key = (vals.get("api_key") or "").strip()
+            if key and not _OPENAI_KEY_RE.match(key):
+                raise ValidationError(_("The OpenAI key starts with sk- followed by letters and numbers."))
+            self.sudo().set_param(OPENAI_KEY, key)
+        return self.indigo_get_openai()
