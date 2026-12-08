@@ -46,15 +46,41 @@
                 <!-- ?type= mirrors the grid card image so CUSTOM (SD & DD share one
                      design) resolves the right photo; harmless for standard designs
                      (the design_id already encodes the type). -->
-                <img t-att-src="'/indigo/door_image/%s/%s?type=%s' % (indigo_pdp_design, indigo_pdp_color, indigo_pdp_f['type'])"
-                     t-att-alt="product.name" itemprop="image"
-                     class="oe_unmovable product_detail_img mh-100 img img-fluid h-100"/>
+                <!-- Lupa (8-dic-2026): data-zoom / data-zoom-image activan la lupa
+                     al pasar el raton de Odoo (product_picture_magnify_hover) y
+                     su visor a pantalla completa al hacer clic
+                     (indigo_pdp_zoom_click). theme.js cambia data-zoom-image con
+                     el color, y los dos lo leen al abrirse. El boton de la lupa
+                     abre el visor: se ve tambien en el movil. -->
+                <t t-set="indigo_pdp_src" t-value="'/indigo/door_image/%s/%s?type=%s' % (indigo_pdp_design, indigo_pdp_color, indigo_pdp_f['type'])"/>
+                <div class="d-flex align-items-start justify-content-center h-100 oe_unmovable">
+                    <span class="indigo-pdp-zoom-wrap">
+                        <img t-att-src="indigo_pdp_src" t-att-data-zoom-image="indigo_pdp_src" data-zoom="1"
+                             t-att-alt="product.name" itemprop="image"
+                             class="oe_unmovable product_detail_img mh-100 img img-fluid h-100"/>
+                        <button type="button" class="indigo-pdp-zoom-btn" aria-label="See the door bigger" title="See the door bigger">
+                            <i class="fa fa-search-plus" aria-hidden="true"/>
+                        </button>
+                    </span>
+                </div>
             </t>
             <t t-else="">
                 <div t-field="product_image.image_1920"
                      class="d-flex align-items-start justify-content-center h-100 oe_unmovable"
                      t-options='{"widget": "image", "preview_image": "image_1024", "class": "oe_unmovable product_detail_img mh-100", "alt-field": "name", "zoom": product_image.can_image_1024_be_zoomed and "image_1920"}'/>
             </t>
+        </xpath>
+    </template>
+
+    <!-- Visor a pantalla completa al hacer clic en la foto (8-dic-2026). La
+         lupa al pasar el raton (website_sale.product_picture_magnify_hover)
+         ya esta activa; esto suma el clic, igual que la opcion "Zoom and
+         Popup" del editor, pero desde el codigo y no desde la base. -->
+    <template id="indigo_pdp_zoom_click" inherit_id="website_sale.product"
+              name="Indigo: PDP image viewer on click" priority="30">
+        <xpath expr='//div[hasclass("o_wsale_product_page")]' position="attributes">
+            <attribute name="data-ecom-zoom-click">1</attribute>
+            <attribute name="class" separator=" " add="ecom-zoomable zoomodoo-next"/>
         </xpath>
     </template>
 

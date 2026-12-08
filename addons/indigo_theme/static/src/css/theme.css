@@ -1402,6 +1402,36 @@ input[type="radio"]:checked + label .css_attribute_color {
     overflow: hidden !important;
 }
 
+/* Lupa de la foto del producto (8-dic-2026): boton redondo en la esquina
+   inferior derecha de la puerta; abre el visor de Odoo a pantalla completa. */
+.indigo-pdp-zoom-wrap {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+}
+.indigo-pdp-zoom-wrap .product_detail_img { cursor: zoom-in; }
+.indigo-pdp-zoom-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(31, 68, 134, 0.15);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1f4486;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    z-index: 2;
+}
+.indigo-pdp-zoom-btn:hover { background: #fff; transform: scale(1.06); }
+.indigo-pdp-zoom-btn:focus-visible { outline: 3px solid rgba(31, 68, 134, 0.45); outline-offset: 2px; }
+
 /* PDP image column: make the carousel-item match the column width (square)
    so the door photo gets the visual real estate it deserves. Odoo sets
    min-height: 400px inline on .carousel-item; we override per breakpoint. */

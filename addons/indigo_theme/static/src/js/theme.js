@@ -502,6 +502,17 @@
             });
         });
 
+        // === Lupa de la foto del producto (8-dic-2026) ===
+        // El boton abre el visor de Odoo, que escucha el clic en la foto
+        // (data-ecom-zoom-click). Delegado: Odoo puede volver a pintar la foto.
+        document.addEventListener('click', function (ev) {
+            var btn = ev.target.closest && ev.target.closest('.indigo-pdp-zoom-btn');
+            if (!btn) return;
+            ev.preventDefault();
+            var img = btn.parentElement && btn.parentElement.querySelector('img.product_detail_img');
+            if (img) img.click();
+        });
+
         // === Gallery filter buttons ===
         var filterButtons = document.querySelectorAll('[data-indigo-filter]');
         var galleryItems = document.querySelectorAll('[data-indigo-tags]');
