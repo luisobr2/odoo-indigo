@@ -1,6 +1,7 @@
 from . import indigo_stage
 from . import indigo_design
 from . import indigo_ai_image
+from . import indigo_catalog_draft
 from . import indigo_dealer
 # Antes que indigo_order: de aqui saca sus helpers geograficos.
 from . import indigo_zip_geo

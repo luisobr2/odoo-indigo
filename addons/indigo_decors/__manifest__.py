@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Indigo Decors',
-    'version': '17.0.1.6.0',
+    'version': '17.0.1.7.0',
     'category': 'Manufacturing',
     'summary': 'Gestion de ordenes de puertas decorativas',
     'description': """
@@ -32,6 +32,7 @@ y portal externo para instaladores.
         'security/indigo_portal_rules.xml',
         'security/indigo_role_rules.xml',
         'data/indigo_sequence.xml',
+        'data/indigo_catalog_draft.xml',
         'data/indigo_stages.xml',
         'data/mail_templates.xml',
         # Avisos HACIA FUERA (al dealer). Separado de mail_templates.xml, que

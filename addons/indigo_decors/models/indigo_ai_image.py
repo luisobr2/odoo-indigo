@@ -145,12 +145,17 @@ class IndigoDesignAiImage(models.Model):
             raise UserError(_("Add the OpenAI key in Settings → General before enhancing photos."))
         att = self._indigo_ai_attachment(attachment_id)
         raw = base64.b64decode(att.with_context(bin_size=False).datas or b"")
+        return self._indigo_edit_bytes(raw, att.mimetype, prompt, key)
+
+    @api.model
+    def _indigo_edit_bytes(self, raw, mimetype, prompt, key):
+        """Shared by the existing editor and the private catalog queue."""
         if not raw:
             raise UserError(_("That photo is empty."))
         if len(raw) > AI_MAX_INPUT_BYTES:
             raise UserError(_("The photo is too big for the AI (14 MB at most)."))
 
-        data_url = "data:%s;base64,%s" % (att.mimetype, base64.b64encode(raw).decode())
+        data_url = "data:%s;base64,%s" % (mimetype, base64.b64encode(raw).decode())
         payload = {
             "model": AI_MODEL,
             "images": [{"image_url": data_url}],

@@ -17,3 +17,4 @@ from . import test_indigo_audit
 from . import test_indigo_database_lock
 from . import test_indigo_late_painter
 from . import test_indigo_ai_image
+from . import test_catalog_draft

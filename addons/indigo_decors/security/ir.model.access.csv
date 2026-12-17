@@ -7,6 +7,8 @@ access_indigo_install_zone_office,indigo.install.zone office,model_indigo_instal
 access_indigo_design_price_user,indigo.design.price user,model_indigo_design_price,group_indigo_user,1,0,0,0
 access_indigo_design_price_manager,indigo.design.price manager,model_indigo_design_price,group_indigo_manager,1,1,1,1
 access_indigo_design_price_office,indigo.design.price office,model_indigo_design_price,group_indigo_office,1,1,0,0
+access_catalog_draft_office,indigo.catalog.draft office,model_indigo_catalog_draft,group_indigo_office,1,0,0,0
+access_catalog_draft_manager,indigo.catalog.draft manager,model_indigo_catalog_draft,group_indigo_manager,1,0,0,0
 access_indigo_design_user,indigo.design user,model_indigo_design,group_indigo_user,1,0,0,0
 access_indigo_design_office,indigo.design office,model_indigo_design,group_indigo_office,1,1,0,0
 access_indigo_design_manager,indigo.design manager,model_indigo_design,group_indigo_manager,1,1,1,1
