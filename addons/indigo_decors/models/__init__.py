@@ -8,6 +8,7 @@ from . import indigo_zip_geo
 from . import indigo_install_range
 from . import indigo_hold_reason
 from . import indigo_order
+from . import indigo_route
 from . import indigo_order_line
 from . import indigo_order_incident
 from . import indigo_contractor_rate
