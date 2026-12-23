@@ -336,6 +336,53 @@
 
             <t t-else="">
                 <!-- Public / non-dealer: catalog view + contact CTA. -->
+                <!-- Public preview only. Resolve the same sibling as the main photo.
+                     Restrict to named finish attachments, never the base-image fallback. -->
+                <t t-nocache="New MCP attachments do not change the product cache key.">
+                    <t t-if="product.is_indigo_design and product.indigo_design_id">
+                        <t t-set="filters" t-value="website.indigo_shop_filters()"/>
+                        <t t-set="siblings" t-value="[ft for ft in product.sudo().indigo_family_types() if ft['door_type'] == filters['type']]"/>
+                        <t t-set="preview_design" t-value="product.sudo().indigo_design_id"/>
+                        <t t-if="siblings" t-set="preview_design" t-value="preview_design.browse(siblings[0]['design_id'])"/>
+                        <t t-if="preview_design.door_type in ('SD', 'DD')">
+                            <t t-set="photo_names" t-value="product.env['ir.attachment'].sudo().search([('res_model','=','indigo.design'),('res_id','=',preview_design.id),('res_field','=',False),('mimetype','=like','image/%')]).mapped('name')"/>
+                            <t t-set="finishes" t-value="[n.lower().rsplit('.',1)[0].rsplit('-',1)[-1] for n in photo_names if n and '.' in n]"/>
+                            <t t-set="enabled" t-value="[v.strip().lower() for v in (preview_design.allowed_colors or 'black,white,bronze').split(',')]"/>
+                            <t t-set="choices" t-value="[v for v in ('black','white','bronze','bronze_eco') if v in finishes and v in enabled]"/>
+                            <div t-if="len(choices) &gt; 1" class="mb-4">
+                                <label class="form-label" for="indigo_preview_color">Color</label>
+                                <select id="indigo_preview_color" class="form-select" data-indigo-spec="color"
+                                        t-att-data-indigo-design="preview_design.id">
+                                    <option t-foreach="choices" t-as="finish" t-att-value="finish"
+                                            t-att-selected="'selected' if finish == (filters['color'] or 'black') else None"
+                                            t-out="{'black':'Black','white':'White','bronze':'Bronze','bronze_eco':'Bronze ECO'}[finish]"/>
+                                </select>
+                                <!-- Odoo replaces the carousel after its initial variant RPC.
+                                     Apply the current selection to the replacement too. -->
+                                <script>
+                                    (function (select) {
+                                        const root = select.closest('main') || document;
+                                        function sync() {
+                                            const img = root.querySelector('img.product_detail_img');
+                                            if (!img) return;
+                                            const url = '/indigo/door_image/' + select.dataset.indigoDesign + '/' + select.value;
+                                            if (img.getAttribute('src') !== url) {
+                                                img.setAttribute('data-zoom-image', url);
+                                                img.src = url;
+                                            }
+                                        }
+                                        const observer = new MutationObserver(sync);
+                                        select.addEventListener('change', function (event) {
+                                            event.stopPropagation();
+                                            observer.observe(root, {childList: true, subtree: true});
+                                            sync();
+                                        });
+                                    })(document.currentScript.previousElementSibling);
+                                </script>
+                            </div>
+                        </t>
+                    </t>
+                </t>
                 <div class="indigo-pdp-contact mb-3">
                     <div class="indigo-eyebrow mb-2">Interested in this door?</div>
                     <p class="small text-muted mb-3">
