@@ -110,6 +110,27 @@ nav,.desktop{display:none!important}.mobile{display:flex!important}header{height
 #design .pad{min-width:0}
 #content .save{flex-shrink:0}
 #content h2{overflow-wrap:anywhere}
+#content .quote-form{padding:38px 36px 30px}
+.quote-form .kicker{margin:0 44px 16px 0}
+#content .quote-form h2{font-size:clamp(38px,5vw,58px)}
+.quote-form p{margin:10px 0 18px;font-size:14px}
+.quote-form .quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.quote-form label{font-weight:600;font-size:13px;margin:12px 0 0}
+.quote-form .quote-fields label{margin:0}
+.quote-form :is(input,textarea){font:400 16px/1.35 DM,Arial,sans-serif;min-width:0;padding:10px 12px;border-color:#c8cdd2}
+.quote-form input[hidden]{display:none}
+.quote-form textarea{min-height:66px}
+.quote-form label:focus-within{outline:none}
+.quote-form :is(input,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.quote-form .primary{margin-top:18px;width:100%}
+.quote-form .primary:disabled{opacity:.7;cursor:wait}
+.quote-form small{text-align:center;margin-top:9px}
+.quote-form p[role=alert]{margin:12px 0 0;color:#962e21}
+@media(max-width:560px){
+ #content .quote-form{padding:26px 20px 22px}
+ .quote-form .quote-fields{grid-template-columns:minmax(0,1fr)}
+ .quote-form .kicker{margin-bottom:18px}
+}
 .stage .door.uncropped{aspect-ratio:auto;box-shadow:none;width:100%;height:100%;margin:0}
 .door.uncropped img{object-fit:contain;width:100%;height:100%}
 @media(max-width:890px){.brand img{width:92px;height:62px}}

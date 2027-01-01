@@ -4,9 +4,10 @@
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title><t t-out="detail or 'Door Collection'"/> — Indigo Decors</title>
-<link rel="stylesheet" href="/indigo_collection/static/src/style.css"/>
+<meta t-if="not request.website._ic_dealer()" name="indigo-quote-csrf" t-att-content="request.csrf_token()"/>
+<link rel="stylesheet" href="/indigo_collection/static/src/style.css?v=2"/>
 <t t-call="indigo_collection.site_assets"/>
-<script src="/indigo_collection/static/src/app.js?v=2" defer="defer"></script>
+<script src="/indigo_collection/static/src/app.js?v=3" defer="defer"></script>
 </head>
 <t t-set="dealer" t-value="request.website._ic_dealer()"/>
 <body t-att-class="'trade' if dealer else ''">

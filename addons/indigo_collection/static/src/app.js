@@ -130,7 +130,7 @@ function show(page,html,narrow=false){
  modal.scrollTop=0
 }
 modal.onclose=()=>{view=''}
-modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
+modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()}})
 function detail(d,color,inline=false){
  if(!d.sources[color])color=d.color
  current={...d,color}
@@ -163,25 +163,63 @@ function favorites(){
 }
 function quote(inline=false){
  const list=inline||view==='detail'?[current.code+' · '+title(current.color)]:Object.keys(saved).map(k=>k+' · '+title(saved[k]))
- show('quote',`<form class="pad"><div class="kicker">Indigo Decors</div><h2>Request a <em>quote</em></h2>
- <p>Prepare your selection for our Miami team.</p>
- <label>Designs and finishes<textarea id="selection" required placeholder="Door code, type and finish"></textarea></label>
- <label>Installation city<input id="city" placeholder="Miami, FL"></label>
- <label>Notes<textarea id="notes" placeholder="Approximate size, quantity or project details"></textarea></label>
- <button type="submit" class="primary">Download request ${icon('down')}</button>
- <small>Download your request as a text file, then email it to sales@indigodecors.com.</small></form>`,true)
+ show('quote',`<form class="pad quote-form" action="/indigo/quote" method="post">
+ <div class="kicker">Indigo Decors</div><h2>Request a <em>quote</em></h2>
+ <p>Send your project details to our Miami team. We’ll reply by email.</p>
+ <div class="quote-fields">
+ <label>Your name *<input name="name" required maxlength="120" autocomplete="name"></label>
+ <label>Email *<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+ <label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+ <label>Installation city<input name="city" maxlength="120" placeholder="Miami, FL"></label>
+ </div>
+ <input name="website_url" hidden tabindex="-1" autocomplete="off">
+ <label>Designs and finishes *<textarea id="selection" name="selection" required maxlength="6000" rows="2" placeholder="Door code, type and finish"></textarea></label>
+ <label>Notes<textarea name="notes" rows="2" maxlength="3000" placeholder="Size, quantity or other project details"></textarea></label>
+ <p role="alert" hidden></p>
+ <button type="submit" class="primary">Send request ${icon('right')}</button>
+ <small>To sales@indigodecors.com</small></form>`,true)
  $('#selection').value=list.join('\n')
- content.querySelector('form').onsubmit=e=>{
+ const form=content.querySelector('form')
+ const send=form.querySelector('[type=submit]')
+ const status=form.querySelector('[role=alert]')
+ const close=modal.querySelector('.close')
+ const original=send.innerHTML
+ form.onsubmit=async e=>{
   e.preventDefault()
-  const text=['Indigo Decors · Quote request','sales@indigodecors.com','',$('#selection').value,$('#city').value,$('#notes').value].join('\n')
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='Indigo-quote.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
-  content.querySelector('form small').textContent='Request prepared. To share it, email sales@indigodecors.com.'
+  if(send.disabled)return
+  const data=new FormData(form)
+  data.set('csrf_token',$('meta[name="indigo-quote-csrf"]').content)
+  status.hidden=true
+  send.disabled=close.disabled=true
+  send.textContent='Sending…'
+  form.inert=true
+  try{
+   const response=await fetch(form.action,{method:'POST',body:data,signal:AbortSignal.timeout(35000)})
+   if(response.status===400)throw new Error('fields')
+   if(response.status===429)throw new Error('recent')
+   if(!response.ok||!(await response.json()).sent)throw new Error('delivery')
+   show('sent',`<div class="pad"><div class="kicker">Indigo Decors</div><h2>Request <em>sent.</em></h2>
+   <p>Thank you. Our sales team will reply to the email address you provided.</p>
+   <button class="primary" data-do="close">Done</button></div>`,true)
+   content.querySelector('button').focus()
+  }catch(error){
+   status.textContent=error.message==='fields'?'Check your name, email and design details. If this page has expired, refresh it.':
+    error.message==='recent'?'A request was just sent. Wait 30 seconds before sending another.':
+    'We couldn’t confirm delivery. Your details are still here. You can email sales@indigodecors.com directly.'
+   status.hidden=false
+   form.inert=false
+   status.scrollIntoView({block:'nearest'})
+  }finally{
+   send.disabled=close.disabled=false
+   send.innerHTML=original
+  }
  }
 }
 function scene(i){
  show('scene',`<img class="photo" src="/indigo_theme/static/src/img/gallery/${slides[i]}.jpg" alt="Indigo Decors installation">`)
 }
 function closePanel(){
+ if(content.querySelector('.quote-form[inert]'))return
  if(view==='zoom'&&!inlineZoom)detail(current,current.color)
  else modal.close()
 }

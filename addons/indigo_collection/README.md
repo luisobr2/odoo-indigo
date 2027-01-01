@@ -2,7 +2,7 @@
 
 Módulo para Odoo 17 que depende de indigo_theme. La colección en /shop está disponible para visitantes y distribuidores. El código utiliza las familias SD y DD y los adjuntos del diseño. El logotipo y las escenas pertenecen al tema original. Las etiquetas de estilo y el orden destacado son una selección editorial local.
 
-El presupuesto público prepara un archivo de texto en el navegador. Los favoritos se guardan en ese navegador. El presupuesto no envía solicitudes comerciales ni crea pedidos.
+El formulario público «Request a quote» envía la solicitud a sales@indigodecors.com mediante el correo saliente de Odoo. La dirección del visitante se usa para responder. El formulario conserva los datos ante un fallo y muestra la confirmación cuando el servidor de correo acepta el mensaje. No crea pedidos. Los favoritos se guardan en el navegador.
 
 ## Páginas públicas
 
@@ -19,7 +19,7 @@ La galería y las tres imágenes destacadas en portada usan los WebP de `static/
 
 El responsable del proyecto confirmó el permiso para publicar los ocho JPEG indicados y sus retoques. Los 16 archivos se incluyen expresamente en Git. Las reglas de exclusión siguen protegiendo las fotos nuevas. Si falta parte del conjunto, la web muestra seis instalaciones del archivo del tema como alternativa.
 
-Los formularios de contacto, alta de distribuidor y autenticación conservan el contenido nativo de Odoo y sus acciones. El borrador de presupuesto es independiente de esos formularios.
+Los formularios de contacto, alta de distribuidor y autenticación conservan el contenido nativo de Odoo y sus acciones. La solicitud de presupuesto usa la ruta POST `/indigo/quote`, con validación de campos, protección CSRF, destinatario fijo y una espera de 30 segundos por sesión tras un envío. Probar los envíos únicamente con un receptor SMTP local aislado.
 
 ## Distribuidores
 

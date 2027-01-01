@@ -1,9 +1,13 @@
 """Indigo storefront and dealer workspace."""
 import json
 import re
+import time
 from pathlib import Path
+from smtplib import SMTPException
 
-from odoo import http, models
+from odoo import http, models, tools
+from odoo.addons.base.models.ir_mail_server import MailDeliveryException
+from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.addons.indigo_decors.controllers.website_sale_custom import IndigoNoCart, _current_dealer
 
@@ -129,6 +133,55 @@ class Website(models.Model):
 
 
 class Collection(IndigoNoCart):
+    @http.route("/indigo/quote", type="http", auth="public", website=True,
+                methods=["POST"], csrf=True, sitemap=False)
+    def request_quote(self, **post):
+        """Send the public enquiry to sales, without creating an order."""
+        def reply(status):
+            return request.make_json_response({"sent": status == 200}, status=status,
+                                              headers=[("Cache-Control", "no-store")])
+
+        limits = {"name": 120, "email": 254, "phone": 40, "city": 120,
+                  "selection": 6000, "notes": 3000}
+        fields = {}
+        for key, limit in limits.items():
+            value = post.get(key, "")
+            if not isinstance(value, str) or len(value) > limit or "\x00" in value:
+                return reply(400)
+            fields[key] = value.strip()
+        address = fields["email"]
+        if (not fields["name"] or not fields["selection"] or post.get("website_url")
+                or not re.fullmatch(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+", address)
+                or not tools.email_normalize(address)):
+            return reply(400)
+        now = time.time()
+        if now - request.session.get("indigo_quote_time", 0) < 30:
+            return reply(429)
+        if not request.env["ir.http"]._verify_request_recaptcha_token("website_form"):
+            return reply(403)
+
+        labels = [("name", "Name"), ("email", "Email"), ("phone", "Phone"),
+                  ("city", "Installation city"), ("selection", "Designs and finishes"),
+                  ("notes", "Project notes")]
+        body = "\n\n".join(f"{title}: {fields[key]}" for key, title in labels if fields[key])
+        try:
+            with request.env.cr.savepoint():
+                mail = request.env["mail.mail"].sudo().create({
+                    "subject": "Quote request - Indigo Decors",
+                    "email_from": request.website.company_id.sudo().partner_id.email_formatted,
+                    "email_to": "sales@indigodecors.com",
+                    "reply_to": tools.email_normalize(address),
+                    "body_html": tools.plaintext2html(body),
+                    "auto_delete": False,
+                })
+                mail.send(raise_exception=True)
+                if mail.state != "sent":
+                    raise UserError("Email not sent")
+        except (MailDeliveryException, SMTPException, OSError, UserError):
+            return reply(503)
+        request.session["indigo_quote_time"] = now
+        return reply(200)
+
     @http.route("/indigo/collection/search", type="http", auth="public", website=True,
                 methods=["GET"], sitemap=False)
     def design_search(self):
@@ -149,10 +202,12 @@ class Collection(IndigoNoCart):
                 if not selected:
                     selected = next((item for item in family
                                      if item["code"] == product.sudo().indigo_design_id.code), family[0])
-                return request.render("indigo_collection.collection", {
+                response = request.render("indigo_collection.collection", {
                     "data": json.dumps(rows), "rows": rows, "search": "",
                     "detail": selected["code"],
                 })
+                response.headers["Cache-Control"] = "private, no-store"
+                return response
         return response
 
     @http.route()
