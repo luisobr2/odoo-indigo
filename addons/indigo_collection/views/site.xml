@@ -13,7 +13,7 @@
         <button class="ic-toggle" aria-expanded="false" aria-controls="ic-links" aria-label="Navigation">
             <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h13"/></svg>
         </button>
-        <a href="/" class="ic-logo"><img src="/indigo_theme/static/src/img/logo.png" alt="Indigo Decors"/></a>
+        <a href="/" class="ic-logo"><img src="/indigo_theme/static/src/img/logo.svg" alt="Indigo Decors"/></a>
         <nav id="ic-links" aria-label="Dealer" t-if="dealer">
             <a t-foreach="[('/my','Overview'),('/shop','Collection'),('/my/orders','My orders'),('/my/account','Account')]" t-as="link"
                t-att-href="link[0]" t-att-aria-current="'page' if path == link[0] or (link[0]=='/shop' and path.startswith('/shop/')) or (link[0]=='/my/orders' and path.startswith('/my/order/')) else None"><t t-out="link[1]"/></a>
