@@ -17,7 +17,7 @@ La plantilla `installed_projects` en `views/site.xml` selecciona las 12 fotos de
 
 La galería y las tres imágenes destacadas en portada usan los WebP de `static/src/installed/retouched`. Cada archivo conserva el nombre base de su JPEG y procede de un retoque individual con ImageGen. Las dimensiones en la plantilla corresponden a los WebP. Al ampliar, «Original» carga el JPEG sin retoque y «AI enhanced» vuelve al WebP. Los reflejos, la luz, el entorno y pequeños detalles de los herrajes pueden variar. Usar los originales como referencia de la instalación.
 
-Los ocho JPEG locales y sus retoques están excluidos del paquete de publicación por el estado de los permisos indicado en `docs/instagram-kit/reales/LEEME.md`. Si falta ese conjunto, la web usa seis instalaciones del archivo del tema. Se pueden comparar las cuatro retocadas con sus originales. Las otras dos se muestran directamente.
+El responsable del proyecto confirmó el permiso para publicar los ocho JPEG indicados y sus retoques. Los 16 archivos se incluyen expresamente en Git. Las reglas de exclusión siguen protegiendo las fotos nuevas. Si falta parte del conjunto, la web muestra seis instalaciones del archivo del tema como alternativa.
 
 Los formularios de contacto, alta de distribuidor y autenticación conservan el contenido nativo de Odoo y sus acciones. El borrador de presupuesto es independiente de esos formularios.
 
