@@ -1,6 +1,6 @@
 <odoo>
 <template id="site_assets" name="Shared storefront assets">
-    <link rel="stylesheet" href="/indigo_collection/static/src/site.css?v=4"/>
+    <link rel="stylesheet" href="/indigo_collection/static/src/site.css?v=5"/>
     <link rel="stylesheet" href="/indigo_collection/static/src/finder.css?v=1"/>
     <script defer="defer" src="/indigo_collection/static/src/finder.js?v=1"></script>
     <script defer="defer" src="/indigo_collection/static/src/site.js?v=5"></script>

@@ -18,6 +18,8 @@ and the two tests below kept asserting the Double for a month after the
 change -- the only reason this suite had two red tests. They now assert the
 current contract.
 """
+from unittest.mock import Mock, patch
+
 from odoo.tests import TransactionCase, tagged
 
 
@@ -50,6 +52,18 @@ class TestIndigoShopFamily(TransactionCase):
             "indigo_design_id": design.id,
             "is_published": published,
         })
+
+    def test_interactive_collection_keeps_families_with_one_type(self):
+        sd = self._make("ZTESTF Single", "ZTESTF-SD", "SD")
+        dd = self._make("ZTESTG Double", "ZTESTG-DD", "DD")
+        website = self.env["website"].get_current_website()
+        with patch("odoo.http.request", new=Mock()) as req:
+            req.httprequest.path = "/shop"
+            for door_type, expected in (("", sd), ("SD", sd), ("DD", dd)):
+                req.params = {"type": door_type}
+                self.assertEqual((sd | dd).filtered_domain(website.sale_product_domain()), expected)
+                domain = website.with_context(indigo_all_door_types=True).sale_product_domain()
+                self.assertEqual((sd | dd).filtered_domain(domain), sd | dd)
 
     def test_publishing_both_keeps_only_the_single(self):
         sd = self._make("ZTESTA Single", "ZTESTA-SD", "SD")

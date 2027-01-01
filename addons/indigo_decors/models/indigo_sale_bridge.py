@@ -739,7 +739,8 @@ class Website(models.Model):
         domain = super().sale_product_domain()
         try:
             from odoo.http import request
-            if request and request.httprequest.path.startswith("/shop"):
+            if (not self.env.context.get("indigo_all_door_types")
+                    and request and request.httprequest.path.startswith("/shop")):
                 door_type = self.indigo_shop_filters()["type"]
                 if door_type:
                     domain = expression.AND([domain, [("indigo_avail_types", "like", door_type)]])

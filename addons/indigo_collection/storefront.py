@@ -15,7 +15,10 @@ def _collection(include_prices=True):
     # Use the website domain before reading related design metadata as sudo.
     website = request.website
     Template = request.env["product.template"]
-    products = Template.search(website.sale_product_domain() + [
+    # The interactive collection filters leaves in the browser. Applying the
+    # legacy grid's default SD here would permanently hide DD-only designs.
+    domain = website.with_context(indigo_all_door_types=True).sale_product_domain()
+    products = Template.search(domain + [
         ("is_published", "=", True), ("is_indigo_design", "=", True),
         ("indigo_design_id", "!=", False),
     ], order="website_sequence, id")
