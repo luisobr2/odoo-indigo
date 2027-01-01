@@ -9,7 +9,9 @@ from odoo import http, models, tools
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.exceptions import UserError
 from odoo.http import request
-from odoo.addons.indigo_decors.controllers.website_sale_custom import IndigoNoCart, _current_dealer
+from odoo.addons.indigo_decors.controllers.website_sale_custom import (
+    IndigoNoCart, PREVIEW_MIN_BYTES, _current_dealer,
+)
 from .seo import metadata
 
 
@@ -71,9 +73,12 @@ def _collection(include_prices=True):
             kind = design.door_type or product.indigo_door_type or "custom"
             enabled = {c.strip().lower() for c in (design.allowed_colors or "").split(",") if c.strip()}
             sources = {}
+            previews = []
             for color in _FINISHES:
                 photo = photos.get(design.id, {}).get(color)
                 if photo and (not enabled or color in enabled):
+                    if photo.file_size > PREVIEW_MIN_BYTES:
+                        previews.append(color)
                     sources[color] = (f"/indigo/door_image/{design.id}/{color}"
                                       f"?type={kind}&v={photo.checksum[:12]}")
             if not sources:
@@ -85,6 +90,8 @@ def _collection(include_prices=True):
             rows.append(dict(code=code, family=key, type=kind, sources=sources,
                              color=cover if cover in sources else next(iter(sources)),
                              url=product.website_url))
+            if previews:
+                rows[-1]["previews"] = previews
             if design.id in prices:
                 rows[-1]["price"] = prices[design.id]
     return rows
@@ -127,11 +134,6 @@ class Website(models.Model):
             item = by_code.get(code)
             if item and item["family"] not in seen:
                 seen.add(item["family"])
-                # Only the four homepage tiles need smaller versions.
-                item["sources"] = {
-                    color: url + "&preview=home" if url.startswith("/indigo/door_image/") else url
-                    for color, url in item["sources"].items()
-                }
                 selection.append(item)
                 if len(selection) == 4:
                     break

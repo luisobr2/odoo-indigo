@@ -12,7 +12,7 @@
 <meta t-if="not request.website._ic_dealer()" name="indigo-quote-csrf" t-att-content="request.csrf_token()"/>
 <link rel="stylesheet" href="/indigo_collection/static/src/style.css?v=3"/>
 <t t-call="indigo_collection.site_assets"/>
-<script src="/indigo_collection/static/src/app.js?v=4" defer="defer"></script>
+<script src="/indigo_collection/static/src/app.js?v=5" defer="defer"></script>
 </head>
 <t t-set="dealer" t-value="request.website._ic_dealer()"/>
 <body t-att-class="'trade' if dealer else ''">

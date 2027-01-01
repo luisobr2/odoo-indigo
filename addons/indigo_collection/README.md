@@ -4,6 +4,14 @@ Módulo para Odoo 17 que depende de indigo_theme. La colección en /shop está d
 
 El formulario público «Request a quote» envía la solicitud a sales@indigodecors.com mediante el correo saliente de Odoo. La dirección del visitante se usa para responder. El formulario conserva los datos ante un fallo y muestra la confirmación cuando el servidor de correo acepta el mensaje. No crea pedidos. Los favoritos se guardan en el navegador.
 
+## Imágenes y vídeos adaptativos
+
+La portada pública usa estilos propios. El editor, las sesiones privadas y las páginas con consentimiento o analítica de Odoo conservan los paquetes de Odoo. La caché de cabecera se limita a visitantes anónimos. Después de modificar las vistas, actualizar el módulo y comprobar la portada antes y después de entrar como distribuidor.
+
+Para renovar las variantes tras sustituir una foto o un vídeo, ejecutar `node scripts/indigo_storefront_media.cjs` desde la raíz con Sharp y FFmpeg con VP9 disponibles en el equipo de desarrollo. Las variantes se sirven desde `static/src/responsive` y `static/src/films`. Se conservan las fuentes y los MP4 completos. Al cambiar relaciones de aspecto o anchos nativos, revisar también los tamaños en `views/site.xml`.
+
+Las miniaturas de los diseños almacenados en Odoo usan la ruta de la foto con el parámetro `preview`. Solo se procesan archivos mayores de 128 KiB. El detalle, la ampliación y los enlaces públicos para compartir conservan la URL original.
+
 ## Páginas públicas
 
 La navegación compartida enlaza la portada, la colección, la galería, la historia, el programa de distribuidores y contacto. La galería admite filtros, ampliación, flechas y Escape. La lupa y la tecla `/` abren el buscador sobre la página actual. Las flechas recorren los resultados, Intro abre la coincidencia única y Escape vuelve al punto de partida. Los favoritos y el borrador de presupuesto se abren en la colección.

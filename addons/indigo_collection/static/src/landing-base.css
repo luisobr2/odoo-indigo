@@ -1,0 +1,14 @@
+/* Defaults used by the custom homepage when Bootstrap is not loaded. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{margin:0;line-height:1.65;text-size-adjust:100%;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+small{font-size:87.5%}
+img,svg,video{vertical-align:middle}
+button,input{margin:0;font:inherit;color:inherit}
+button{cursor:pointer}
+button:not(:focus-visible){outline:0}
+button,select{text-transform:none}
+a{color:inherit;text-decoration:none}
+strong{font-weight:700}
+#wrapwrap{display:flex;flex-direction:column;height:100%;overflow:hidden auto}
+#wrapwrap>main{flex:1 0 auto}

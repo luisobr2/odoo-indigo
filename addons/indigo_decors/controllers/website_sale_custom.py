@@ -103,6 +103,9 @@ def _current_dealer(partner):
     return partner.browse()
 
 
+PREVIEW_MIN_BYTES = 128 * 1024
+
+
 class IndigoDesignImage(http.Controller):
     """Serve a design's per-color door photo so the storefront PDP can swap the
     image when the dealer picks a color/finish.
@@ -147,9 +150,12 @@ class IndigoDesignImage(http.Controller):
             att = Att.search(base + [("res_field", "=", "image")], limit=1)
         if not att or not att.datas:
             return request.not_found()
-        if kw.get("preview") == "home":
+        # Fixed thumbnail sizes only. Never re-encode already lightweight
+        # files, and keep the original bytes for detail pages and zoom.
+        size = {"home": 640, "card": 384, "large": 960, "finder": 192}.get(kw.get("preview"))
+        if size and att.file_size > PREVIEW_MIN_BYTES:
             stream = request.env["ir.binary"].sudo()._get_image_stream_from(
-                att, width=640, height=640, crop=False)
+                att, width=size, height=size, crop=False)
         else:
             stream = Stream.from_attachment(att)
         response = stream.get_response()

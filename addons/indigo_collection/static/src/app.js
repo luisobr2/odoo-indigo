@@ -14,7 +14,7 @@ const paths = {
 }
 function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[key]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
-const {title,names,prepare,matchDesigns}=window.IndigoDesigns
+const {title,names,prepare,matchDesigns,previewSet}=window.IndigoDesigns
 const slides=['dd-01','dd-04','sd-04']
 const pad=n=>String(n).padStart(2,'0')
 const doors=new Map()
@@ -54,11 +54,13 @@ function fit(img){
  if(ratio>1.1||ratio<.38||(!frame.classList.contains('double')&&ratio>.62))frame.classList.add('uncropped')
 }
 document.addEventListener('load',e=>{if(e.target.matches?.('.door img'))fit(e.target)},true)
-function product(d,color=paint(d),lazy=false){
+function product(d,color=paint(d),lazy=false,thumbnail=false){
  const double=d.type==='DD'
  const ratio=double?842/886:419/897
  const height=double?115.35:114.2
- return `<span class="door ${double?'double':''}" style="--ratio:${ratio};--height:${height}%"><img ${lazy?'loading="lazy"':''} src="${d.sources[color]}" alt="${d.code} · ${names[d.type]} · ${title(color)}"></span>`
+ const candidates=thumbnail&&d.previews?.includes(color)&&previewSet(d.sources[color])
+ const responsive=candidates?`srcset="${candidates}" sizes="(max-width:760px) 43vw, 25vw"`:''
+ return `<span class="door ${double?'double':''}" style="--ratio:${ratio};--height:${height}%"><img ${lazy?'loading="lazy"':''} ${responsive} src="${d.sources[color]}" alt="${d.code} · ${names[d.type]} · ${title(color)}"></span>`
 }
 function chips(d,color){
  return '<div class="chips">'+Object.keys(d.sources).filter(c=>c!=="original").map(c=>`<button class="chip ${c}" title="${title(c)}" aria-label="${d.code} ${c}" aria-pressed="${color===c}" data-paint="${c}" data-code="${d.code}"></button>`).join('')+'</div>'
@@ -68,7 +70,7 @@ function heart(d){
 }
 function card(d,fromSaved=false,lazy=false){
  const color=fromSaved?saved[d.code]:paint(d)
- return `<article><button class="stage cardpic" data-open="${d.code}">${product(d,color,lazy)}</button>${heart(d)}
+ return `<article><button class="stage cardpic" data-open="${d.code}">${product(d,color,lazy,true)}</button>${heart(d)}
  <div class="meta"><button data-open="${d.code}">${d.code}</button>${chips(d,color)}</div>
  <div class="sub">${names[d.type]} · ${title(color)}</div>
  ${dealer?`<button class="trade-price" data-open="${d.code}"><strong>${d.price?'$'+d.price.toLocaleString('en-US'):'On request'}</strong> Configure ↗</button>`:''}</article>`
@@ -87,7 +89,7 @@ function render(){
  $('#finishLabel').textContent=finish.value||'All finishes';$('#styleLabel').textContent=styleFilter.value||'All styles'
  $('#summary').hidden=!(mode!=='all'||word||finish.value||styleFilter.value)
  $('#summary span').textContent=found.length+(found.length===1?' design':' designs')
- $('#products').innerHTML=found.slice(0,limit).map((d,i)=>card(d,false,i>=8)).join('')||'<p class="empty">No designs found. Try a different code or clear the filters.</p>'
+ $('#products').innerHTML=found.slice(0,limit).map((d,i)=>card(d,false,!!initial||i>=4)).join('')||'<p class="empty">No designs found. Try a different code or clear the filters.</p>'
  $('#more').innerHTML=found.length?`<p>Showing ${Math.min(limit,found.length)} of ${found.length} designs</p>`+(limit<found.length?'<button data-do="more" class="outline">Show more '+icon('down')+'</button>':'<button data-do="top" class="outline">Back to collection ↑</button>'):''
 }
 function filter(){

@@ -2,7 +2,7 @@
 <template id="site_assets" name="Shared storefront assets">
     <link rel="stylesheet" href="/indigo_collection/static/src/site.css?v=5"/>
     <link rel="stylesheet" href="/indigo_collection/static/src/finder.css?v=1"/>
-    <script defer="defer" src="/indigo_collection/static/src/finder.js?v=1"></script>
+    <script defer="defer" src="/indigo_collection/static/src/finder.js?v=2"></script>
     <script defer="defer" src="/indigo_collection/static/src/site.js?v=6"></script>
 </template>
 
@@ -64,6 +64,45 @@
 </template>
 
 <template id="editorial_layout" inherit_id="website.layout" name="Public Indigo pages" priority="95">
+    <!-- Odoo normally shares this head across anonymous and portal sessions.
+         Dealer assets and public landing assets must never share a cache entry. -->
+    <xpath expr="//head" position="attributes">
+        <attribute name="t-cache">main_object if main_object and main_object._name == 'website.page' and request.env.user._is_public() and not request.session.debug and not editable and not translatable else None</attribute>
+    </xpath>
+    <!-- Only the custom public landing page has no native Odoo widgets.
+         Keep the native stack for consent, analytics, forms, accounts and the editor. -->
+    <xpath expr="//head/*[1]" position="before">
+        <t t-set="ic_home" t-value="request.httprequest.path == '/' and request.env.user._is_public()"/>
+        <t t-set="ic_light" t-value="ic_home and not (request.session.debug or editable or translatable or website.cookies_bar or website.google_analytics_key or website.plausible_site)"/>
+        <t t-if="ic_home">
+            <link rel="preload" as="image" href="/indigo_collection/static/src/films/day.jpg" fetchpriority="high"/>
+            <link rel="preload" as="image" href="/indigo_collection/static/src/films/night.jpg" fetchpriority="high"/>
+            <link rel="preload" as="font" crossorigin="anonymous" type="font/woff2" href="/indigo_collection/static/src/fonts/instrument-serif-latin-400-normal.woff2"/>
+            <link rel="preload" as="font" crossorigin="anonymous" type="font/woff2" href="/indigo_collection/static/src/fonts/instrument-serif-latin-400-italic.woff2"/>
+            <link t-if="ic_light" rel="stylesheet" href="/indigo_collection/static/src/landing-base.css?v=1"/>
+        </t>
+    </xpath>
+    <xpath expr="//head/t[@t-call-assets='web.assets_frontend']" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/t[@t-call-assets='web.assets_frontend_minimal']" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/t[@t-call-assets='web.assets_frontend_lazy']" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/link[contains(@href,'fontawesome-webfont')]" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/link[contains(@href,'/indigo_theme/static/src/css/theme.css')]" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/link[starts-with(@href,'https://fonts.googleapis.com/css')]" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
+    <xpath expr="//head/script[contains(@src,'/indigo_theme/static/src/js/theme.js')]" position="attributes">
+        <attribute name="t-if">not ic_light</attribute>
+    </xpath>
     <xpath expr="//head/t[@t-set='x_icon']" position="after">
         <t t-set="ic_seo" t-value="request.website._ic_page_metadata()"/>
         <t t-if="ic_seo" t-set="title" t-value="ic_seo['title']"/>
@@ -90,6 +129,7 @@
         <t t-elif="request.httprequest.path.rstrip('/') == '/page/gallery' or (request.env.user._is_public() and (request.httprequest.path.rstrip('/') or '/') in ('/','/page/about','/page/dealer-program','/contactus','/contactus-thank-you','/web/login','/web/signup','/web/reset_password'))">
             <t t-call="indigo_collection.site_assets"/>
         </t>
+        <link t-if="request.httprequest.path == '/' and (ic_home or request.website._ic_dealer())" rel="stylesheet" href="/indigo_collection/static/src/home.css?v=4"/>
     </xpath>
     <xpath expr="//main/t[@t-out='0']" position="replace">
         <t t-set="path" t-value="request.httprequest.path.rstrip('/') or '/'"/>
@@ -172,18 +212,20 @@
     ]"/>
     <t t-foreach="projects if in_gallery else projects[:3]" t-as="project">
         <t t-set="enhanced" t-value="project[1] if project[1] in (archive+'sd-06.jpg', archive+'sd-07.jpg') else installs + 'retouched/' + project[1].split('/')[-1].rsplit('.', 1)[0] + '.webp'"/>
+        <!-- The viewer still uses src and data-original for the full-size comparison. -->
+        <t t-set="thumb" t-value="'/indigo_collection/static/src/responsive/' + enhanced.split('/')[-1].rsplit('.', 1)[0]"/>
+        <t t-set="candidates" t-value="('%s-480.webp 480w, %s-800.webp 800w, %s %sw' % (thumb, thumb, enhanced, project[3])) if enhanced != project[1] else None"/>
         <button t-if="in_gallery" type="button" t-att-data-kind="project[0]">
-            <img loading="lazy" t-att-src="enhanced" t-att-data-original="project[1]" t-att-alt="project[2]" t-att-width="project[3]" t-att-height="project[4]"/><span aria-hidden="true">↗</span>
+            <img loading="lazy" decoding="async" t-att-src="enhanced" t-att-srcset="candidates" sizes="auto, (max-width:760px) 55vw, 38vw" t-att-data-original="project[1]" t-att-alt="project[2]" t-att-width="project[3]" t-att-height="project[4]"/><span aria-hidden="true">↗</span>
         </button>
         <a t-else="" t-att-href="'/page/gallery?group=' + project[0].split()[0]">
-            <img loading="lazy" t-att-src="enhanced" t-att-alt="project[2]"/>
+            <img loading="lazy" decoding="async" t-att-src="enhanced" t-att-srcset="candidates" sizes="auto, (max-width:760px) 90vw, 36vw" t-att-alt="project[2]"/>
             <span><t t-out="{'dd':'Double doors','sd':'Single doors','sl':'Sidelites'}[project[0].split()[0]]"/> ↗</span>
         </a>
     </t>
 </template>
 <template id="landing" name="Indigo home">
-    <link rel="stylesheet" href="/indigo_collection/static/src/home.css?v=3"/>
-    <script defer="defer" src="/indigo_collection/static/src/home.js?v=1"></script>
+    <script defer="defer" src="/indigo_collection/static/src/home.js?v=2"></script>
     <div class="id-home">
         <div class="id-opening">
             <div class="id-lead">
@@ -197,7 +239,7 @@
             </div>
             <div class="id-pair">
                 <div t-foreach="[('day','Daylight'),('night','After dark')]" t-as="shot">
-                    <video muted="muted" playsinline="playsinline" loop="loop" preload="none" t-att-aria-label="shot[1] + ' door visualization'"
+                    <video muted="muted" playsinline="playsinline" loop="loop" preload="none" width="720" height="1280" t-att-aria-label="shot[1] + ' door visualization'"
                         t-att-poster="'/indigo_collection/static/src/films/'+shot[0]+'.jpg'"
                         t-att-data-file="'/indigo_collection/static/src/films/'+shot[0]+'.mp4'"></video>
                     <span t-out="shot[1]"/>
@@ -209,8 +251,11 @@
             <div class="ic-label">The collection</div>
             <div class="ic-heading"><h2>Find your <em>door.</em></h2><a href="/shop">All designs ↗</a></div>
             <div class="ic-cards">
-                <a t-foreach="[('sd-04','Single doors','/shop?type=SD'),('dd-01','Double doors','/shop?type=DD'),('sl-01','Sidelites','/page/gallery?group=sl'),('dd-04','Custom design','/contactus')]" t-as="item" t-att-href="item[2]">
-                    <div><img loading="lazy" t-att-src="'/indigo_theme/static/src/img/gallery/'+item[0]+'.jpg'" t-att-alt="item[1]"/></div>
+                <a t-foreach="[('sd-04','Single doors','/shop?type=SD',1024),('dd-01','Double doors','/shop?type=DD',1400),('sl-01','Sidelites','/page/gallery?group=sl',1400),('dd-04','Custom design','/contactus',933)]" t-as="item" t-att-href="item[2]">
+                    <t t-set="original" t-value="'/indigo_theme/static/src/img/gallery/'+item[0]+'.jpg'"/>
+                    <t t-set="thumb" t-value="'/indigo_collection/static/src/responsive/type-'+item[0]"/>
+                    <div><img loading="lazy" decoding="async" t-att-src="original" t-att-srcset="thumb+'-560.webp 560w, '+(thumb+'-900.webp 900w, ' if item[3] &gt; 1000 else '')+original+' '+str(item[3])+'w'"
+                              t-att-sizes="'(max-width:1060px) 66vw, 34vw' if item[0] in ('dd-01','sl-01') else '(max-width:1060px) 45vw, 22vw'" t-att-alt="item[1]"/></div>
                     <span><t t-out="item[1]"/> <i>↗</i></span>
                 </a>
             </div>
@@ -222,14 +267,18 @@
             <div class="id-products">
                 <div t-foreach="selection" t-as="door" class="id-product">
                     <t t-set="url" t-value="door['url']+'?type='+door['type']+'&amp;color='"/>
+                    <t t-set="photo" t-value="door['sources'][door['color']]"/>
                     <a t-att-href="url+door['color']" class="id-frame">
-                        <img loading="lazy" t-att-src="door['sources'][door['color']]" t-att-alt="door['code']+' · '+door['color']"/>
+                        <img loading="lazy" decoding="async" t-att-src="photo"
+                             t-att-srcset="('%s&amp;preview=card 384w, %s&amp;preview=home 640w, %s&amp;preview=large 960w' % (photo, photo, photo)) if door['color'] in door.get('previews', []) else None"
+                             sizes="(max-width:1060px) 44vw, 21vw" t-att-alt="door['code']+' · '+door['color']"/>
                     </a>
                     <div class="id-options">
                         <a t-att-href="url+door['color']" t-out="door['code']"/>
                         <div>
                             <button t-foreach="door['sources']" t-as="tone" t-if="tone != 'original'"
                                 t-att-data-tone="tone" t-att-data-src="door['sources'][tone]" t-att-data-link="url+tone"
+                                t-att-data-preview="'1' if tone in door.get('previews', []) else None"
                                 t-att-aria-label="door['code']+' · '+tone.replace('_',' ')" t-att-aria-pressed="'true' if tone==door['color'] else 'false'"/>
                         </div>
                     </div>
@@ -246,7 +295,9 @@
         </div>
         <div class="ic-split id-studio">
             <button data-film="transform" aria-label="Watch the transformation film">
-                <img loading="lazy" src="/indigo_theme/static/src/img/photo/workshop-craftsman-side.jpg" alt="Finishing a metal panel by hand"/>
+                <img loading="lazy" decoding="async" src="/indigo_theme/static/src/img/photo/workshop-craftsman-side.jpg"
+                     srcset="/indigo_collection/static/src/responsive/workshop-craftsman-side-880.webp 880w, /indigo_collection/static/src/responsive/workshop-craftsman-side-1376.webp 1376w"
+                     sizes="(max-width:760px) max(450px, 100vw), max(900px, 50vw)" alt="Finishing a metal panel by hand"/>
                 <span>▶　Watch the transformation　·　0:32</span>
             </button>
             <div><div class="ic-label">Inside the workshop</div><h2>From a sketch<br/>to your <em>door.</em></h2>

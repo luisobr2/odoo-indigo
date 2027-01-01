@@ -61,7 +61,12 @@ function matchDesigns(catalog,word,finish=''){
 }
 
 const dialog=document.querySelector('.ic-finder')
-window.IndigoDesigns={prepare,matchDesigns,title,names,openFinder}
+// The design endpoint contains the version hash. Keep it on every preview.
+function previewSet(url){
+ return url.startsWith('/indigo/door_image/') ?
+  url+'&preview=card 384w, '+url+'&preview=home 640w, '+url+'&preview=large 960w' : ''
+}
+window.IndigoDesigns={prepare,matchDesigns,title,names,openFinder,previewSet}
 if(!dialog)return
 const field=dialog.querySelector('input')
 const results=dialog.querySelector('.if-results')
@@ -98,7 +103,8 @@ function entry(d,finish){
  const a=document.createElement('a')
  a.href=url
  const img=new Image()
- img.src=d.sources[color]
+ const src=d.sources[color]
+ img.src=d.previews?.includes(color)?src+'&preview=finder':src
  img.alt=''
  img.addEventListener('error',()=>{img.style.visibility='hidden'})
  const label=document.createElement('span')
