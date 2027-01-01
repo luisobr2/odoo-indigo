@@ -14,7 +14,6 @@
         <xpath expr="//span[@t-field='image_holder.image_1920']" position="replace">
             <t t-set="indigo_f" t-value="website.indigo_shop_filters()"/>
             <t t-set="indigo_itype" t-value="indigo_f['type'] or 'SD'"/>
-            <t t-set="indigo_icolor" t-value="indigo_f['color'] or 'black'"/>
             <!-- sudo: the /shop grid is public, and indigo_family_types() reads
                  indigo.design (not public-readable). The design id is a
                  non-sensitive value used only to build the image URL. -->
@@ -23,6 +22,7 @@
             <t t-set="indigo_idesign"
                t-value="(indigo_ift[0]['design_id'] if indigo_ift else (product.sudo().indigo_design_id.id if product.indigo_design_id else False))"/>
             <t t-if="indigo_idesign">
+                <t t-set="indigo_icolor" t-value="indigo_f['color'] or product.sudo().indigo_design_id.browse(indigo_idesign).catalog_default_finish()"/>
                 <!-- Replicate the native image wrapper exactly so the card
                      layout/sizing (theme + website_sale CSS target this
                      structure) stays identical; only the src changes. -->

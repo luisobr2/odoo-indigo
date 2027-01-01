@@ -1,0 +1,59 @@
+<odoo>
+<template id="collection" name="Indigo Door Collection">
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title><t t-out="detail or 'Door Collection'"/> — Indigo Decors</title>
+<link rel="stylesheet" href="/indigo_collection/static/src/style.css"/>
+<t t-call="indigo_collection.site_assets"/>
+<script src="/indigo_collection/static/src/app.js?v=2" defer="defer"></script>
+</head>
+<t t-set="dealer" t-value="request.website._ic_dealer()"/>
+<body t-att-class="'trade' if dealer else ''">
+<t t-call="indigo_collection.site_top"/>
+<main t-att-data-catalog="data" t-att-data-detail="detail">
+<section id="design" class="wrap" hidden="hidden"></section>
+<section t-if="dealer" class="wrap trade-hero">
+    <div><div class="kicker">Dealer collection · <t t-out="request.env.user.name"/></div>
+        <h1>New <em>order</em></h1>
+        <p>Choose a design to configure your door. Prices shown are dealer base prices.</p>
+    </div>
+    <a t-if="request.env.user.partner_id.is_indigo_dealer" href="/my/order/new">Multi-design order ↗</a>
+</section>
+<section class="banner wrap" aria-label="Featured installations" t-else="">
+<div class="scene" id="scene"></div>
+<div class="copy">
+<div class="kicker">Made in Miami</div>
+<h1>Door <em>Collection</em></h1>
+<p>Signature metalwork and decorative glass, made to order.</p>
+<div class="slides"><button data-do="prev" aria-label="Previous installation" data-icon="left"></button><button data-do="next" aria-label="Next installation" data-icon="right"></button>
+<span id="slideNum" aria-live="polite">01</span><i><b id="progress"></b></i><span>03</span></div>
+</div>
+<button id="enlarge" class="expand" data-do="enlarge" data-icon="expand" aria-label="View full installation"></button>
+</section>
+<section class="wrap" id="collection" aria-label="Browse doors">
+<div class="toolbar">
+<div class="tabs"><button data-type="all" aria-pressed="true">All designs</button><button data-type="SD"><span data-icon="single"></span>Single doors</button><button data-type="DD"><span data-icon="double"></span>Double doors</button></div>
+<div class="filters">
+<label><span id="finishLabel">All finishes</span><span data-icon="down"></span><select aria-label="Finish" id="finish"><option value="">All finishes</option><option>Black</option><option>Bronze</option><option>White</option></select></label>
+<label><span id="styleLabel">All styles</span><span data-icon="down"></span><select aria-label="Style" id="style"><option value="">All styles</option><option>Geometric</option><option>Organic</option><option>Classic</option><option>Minimal</option></select></label>
+<div class="layout"><button data-do="grid" data-icon="grid" aria-label="Compact grid" aria-pressed="true"></button><button data-do="large" data-icon="large" aria-label="Large grid" aria-pressed="false"></button></div>
+</div>
+</div>
+<div id="find" role="search"><span data-icon="search"></span><input id="query" type="text" enterkeyhint="search" autocomplete="off" placeholder="Search designs, e.g. 86 double bronze" aria-label="Search by code, type, finish or style" t-att-value="search"/><button data-do="clear" data-icon="close" aria-label="Clear search"></button></div>
+<div id="summary" hidden="hidden"><span aria-live="polite"></span><button data-do="reset">Clear filters</button></div>
+<div class="grid" id="products">
+<t t-foreach="rows" t-as="item">
+<a t-att-href="item['url'] + '?type=' + item['type']" t-out="item['code']"/>
+</t>
+</div>
+<div id="more"></div>
+</section>
+<section t-if="not dealer" class="consult wrap"><h2>A door of <em>your own.</em></h2><button data-do="quote" class="primary">Request a quote <span data-icon="up"></span></button></section>
+</main>
+<t t-call="indigo_collection.site_bottom"/>
+<dialog id="panel" aria-label="Collection details"><button class="close" data-do="close" aria-label="Close" data-icon="close"></button><div id="content"></div></dialog>
+<div role="status" id="toast"></div>
+</body></html>
+</template>
+</odoo>

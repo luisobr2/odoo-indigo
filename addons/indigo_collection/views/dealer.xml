@@ -1,0 +1,148 @@
+<odoo>
+<template id="dealer_overview_link" inherit_id="portal.portal_breadcrumbs" name="Dealer return to overview">
+    <xpath expr="//li[a[@href='/my/home']]" position="replace">
+        <li t-if="request.website and request.website._ic_dealer()" class="breadcrumb-item">
+            <a class="iw-back" href="/my">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M2 11 12 2.5 22 11M4.5 9v12h5v-7h5v7h5V9"/>
+                </svg>
+                Back to overview
+            </a>
+        </li>
+        <t t-else="">$0</t>
+    </xpath>
+</template>
+
+<template id="overview" name="Dealer overview">
+    <div class="iw-welcome">
+        <div>
+            <div class="ic-label">Dealer workspace</div>
+            <h1>Welcome, <em t-out="request.env.user.name"/></h1>
+            <a class="iw-find" href="/shop?show=search" data-tool="search" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                Search by code, type or finish
+                <kbd>/</kbd>
+            </a>
+            <a class="btn btn-primary" href="/shop">Browse collection ↗</a>
+            <a class="iw-more" href="/shop?show=saved">Saved designs</a>
+        </div>
+        <img src="/indigo_theme/static/src/img/gallery/dd-04.jpg" alt="White double doors"/>
+    </div>
+    <div class="iw-learn">
+        <div>
+            <div class="ic-label">Dealer tutorial</div>
+            <h2>How to place an order</h2>
+            <p>From login to order confirmation in five steps.</p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" aria-haspopup="dialog" aria-controls="iw-guide">Start tutorial →</button>
+    </div>
+    <dialog id="iw-guide" aria-labelledby="iw-guide-title">
+        <div class="iw-guide-head">
+            <div class="ic-label" id="iw-guide-title">How to place an order</div>
+            <button type="button" aria-label="Close tutorial">×</button>
+        </div>
+        <div class="iw-progress" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+        <div class="iw-steps" aria-live="polite">
+            <section>
+                <div class="iw-example"><img loading="lazy" src="/indigo_collection/static/src/tutorial/login.png" alt="Dealer login with Email, Password and Log in"/></div>
+                <div><small>Step 1 of 5</small><h3>Sign in</h3>
+                    <p>Choose <strong>Dealer login</strong> in the menu or use the account icon. Enter your dealer email and password, then select <strong>Log in</strong>.</p>
+                    <p>You're in <strong>Overview</strong> now. Return here from the menu at any time.</p>
+                </div>
+            </section>
+            <section hidden="hidden">
+                <div class="iw-example"><img loading="lazy" src="/indigo_collection/static/src/tutorial/search.png" alt="Search result for ID86-DD in bronze"/></div>
+                <div><small>Step 2 of 5</small><h3>Find a design</h3>
+                    <p>Tap the magnifying glass or press <strong>/</strong>. Type <strong>86</strong> to compare single and double doors, or <strong>86 double bronze</strong> to narrow it down.</p>
+                    <p>Select the photo to open the design. With one match, press Enter.</p>
+                    <button type="button" class="iw-try" data-example="86 double bronze">Try this search →</button>
+                </div>
+            </section>
+            <section hidden="hidden">
+                <div class="iw-example"><img loading="lazy" src="/indigo_collection/static/src/tutorial/options.png" alt="Door type, finish, brand and glass options"/></div>
+                <div><small>Step 3 of 5</small><h3>Configure the door</h3>
+                    <p>Check the type and finish against the photo. Select the door <strong>brand</strong> and choose <strong>Clear</strong> or <strong>Privacy</strong> glass.</p>
+                    <p>Enter width and height in inches, such as <strong>36 4/8</strong> and <strong>80</strong>. Set <strong>Qty</strong> to the number you need.</p>
+                </div>
+            </section>
+            <section hidden="hidden">
+                <div class="iw-example"><img loading="lazy" src="/indigo_collection/static/src/tutorial/review.png" alt="Example order summary with Edit and Place order buttons"/></div>
+                <div><small>Step 4 of 5</small><h3>Review and submit</h3>
+                    <p>Add customer and installation details if needed. Leave installation blank for stock. You can attach photos or documents.</p>
+                    <p>Select <strong>Review order</strong>. Check the details and use <strong>Edit</strong> for corrections. <strong>Place order</strong> sends it directly to sales.</p>
+                </div>
+            </section>
+            <section hidden="hidden">
+                <div class="iw-example"><img loading="lazy" src="/indigo_collection/static/src/tutorial/orders.png" alt="My orders with a search field and a sample order"/></div>
+                <div><small>Step 5 of 5</small><h3>Track your order</h3>
+                    <p>After confirmation, choose <strong>View order</strong> to check the order number and details.</p>
+                    <p>Later, open <strong>My orders</strong> and search by order number, design, customer or reference.</p>
+                    <a class="iw-more" href="/my/orders">My orders →</a>
+                </div>
+            </section>
+        </div>
+        <div class="iw-controls">
+            <button type="button" class="btn btn-outline-secondary">← Back</button>
+            <button type="button" class="btn btn-primary">Next →</button>
+        </div>
+    </dialog>
+    <div class="iw-recent">
+        <div class="d-flex justify-content-between align-items-center"><h3>Recent orders</h3><a href="/my/orders">View all ↗</a></div>
+        <t t-set="recent" t-value="request.website._ic_recent_orders()"/>
+        <p t-if="not recent">Your latest projects will appear here after you place an order.</p>
+        <a t-foreach="recent" t-as="job" t-attf-href="/my/order/#{job.id}" class="iw-job">
+            <strong t-out="job.name"/><span t-out="job.client_name or job.dealer_ref or 'Stock'"/>
+            <span t-out="(job.payment_state or 'unpaid').replace('_',' ').title()"/><span>→</span>
+        </a>
+    </div>
+</template>
+
+<template id="order_search" inherit_id="indigo_decors.portal_dealer_orders">
+    <xpath expr="//table" position="before">
+        <div class="iw-search" t-if="orders">
+            <input class="form-control" type="search" id="iw-query" aria-label="Search orders" placeholder="Order, design, customer or reference"/>
+            <span role="status"></span>
+        </div>
+    </xpath>
+    <xpath expr="//tr[@t-foreach='orders']" position="attributes">
+        <attribute name="t-att-data-designs">' '.join(code for code in o.line_ids.mapped('design_id.code') if code)</attribute>
+    </xpath>
+    <xpath expr="//a[@href='/my/order/new']" position="replace">
+        <div class="iw-actions">
+            <a t-if="request.env.user.partner_id.is_indigo_dealer" class="iw-more" href="/my/order/new">Multi-design order</a>
+            <a href="/shop" class="btn btn-primary">New order ↗</a>
+        </div>
+    </xpath>
+</template>
+
+<template id="order_designs" inherit_id="indigo_decors.portal_dealer_order_detail">
+    <xpath expr="//td[@t-out='l_index + 1']" position="replace">
+        <td>
+            <img t-if="l.design_id and l.color in ('black','white','bronze','bronze_eco')" class="iw-thumb" loading="lazy"
+                 t-attf-src="/indigo/door_image/#{l.design_id.id}/#{l.color}?type=#{l.door_type}" t-att-alt="l.design_id.code"/>
+            <t t-else="" t-out="l_index + 1"/>
+        </td>
+    </xpath>
+    <xpath expr="//table/thead/tr/th[1]" position="replace"><th>Design photo</th></xpath>
+    <xpath expr="//table/thead/tr" position="inside"><th>Brand / glass</th><th>Line amount</th></xpath>
+    <xpath expr="//tr[@t-foreach='order.line_ids']" position="inside">
+        <td>
+            <t t-if="l.brand_id"><t t-out="l.brand_id.name"/><br/></t>
+            <span t-field="l.glass_privacy"/>
+        </td>
+        <td class="iw-charge" t-out="'${:,.2f}'.format(l.line_charge) if l.line_charge else 'Pending'"/>
+    </xpath>
+    <xpath expr="//table" position="after">
+        <p class="iw-note">Workshop amounts are subject to sales confirmation.</p>
+    </xpath>
+</template>
+
+<template id="confirmation" inherit_id="indigo_decors.storefront_order_thanks">
+    <xpath expr="//a[@href='/shop']" position="before">
+        <a t-if="indigo_order and indigo_order.dealer_id == request.env.user.partner_id" class="btn btn-primary" t-attf-href="/my/order/#{indigo_order.id}">View order ↗</a>
+    </xpath>
+    <xpath expr="//a[@href='/shop']" position="attributes">
+        <attribute name="class">btn btn-outline-secondary</attribute>
+    </xpath>
+</template>
+</odoo>

@@ -1,0 +1,306 @@
+<odoo>
+<template id="site_assets" name="Shared storefront assets">
+    <link rel="stylesheet" href="/indigo_collection/static/src/site.css?v=4"/>
+    <link rel="stylesheet" href="/indigo_collection/static/src/finder.css?v=1"/>
+    <script defer="defer" src="/indigo_collection/static/src/finder.js?v=1"></script>
+    <script defer="defer" src="/indigo_collection/static/src/site.js?v=5"></script>
+</template>
+
+<template id="site_top" name="Indigo navigation">
+    <t t-set="path" t-value="request.httprequest.path.rstrip('/') or '/'"/>
+    <t t-set="dealer" t-value="request.website._ic_dealer()"/>
+    <div class="ic-top" role="banner">
+        <button class="ic-toggle" aria-expanded="false" aria-controls="ic-links" aria-label="Navigation">
+            <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h13"/></svg>
+        </button>
+        <a href="/" class="ic-logo"><img src="/indigo_theme/static/src/img/logo.png" alt="Indigo Decors"/></a>
+        <nav id="ic-links" aria-label="Dealer" t-if="dealer">
+            <a t-foreach="[('/my','Overview'),('/shop','Collection'),('/my/orders','My orders'),('/my/account','Account')]" t-as="link"
+               t-att-href="link[0]" t-att-aria-current="'page' if path == link[0] or (link[0]=='/shop' and path.startswith('/shop/')) or (link[0]=='/my/orders' and path.startswith('/my/order/')) else None"><t t-out="link[1]"/></a>
+            <a href="/web/session/logout?redirect=/web/login">Sign out ↗</a>
+        </nav>
+        <nav t-else="" id="ic-links" aria-label="Main">
+            <a href="/" class="ic-phone">Home</a>
+            <a t-foreach="[('/shop','Collection'),('/page/gallery','Gallery'),('/page/about','Our story'),('/page/dealer-program','For dealers'),('/contactus','Contact')]" t-as="link"
+               t-att-href="link[0]" t-att-aria-current="'page' if path == link[0] or (link[0]=='/shop' and path.startswith('/shop/')) else None"><t t-out="link[1]"/></a>
+            <a class="ic-phone" href="/web/login?redirect=/my">Dealer login ↗</a>
+            <a class="ic-phone" href="/shop?show=quote">Request a quote ↗</a>
+        </nav>
+        <div class="ic-actions">
+            <a t-if="not dealer" class="ic-login" href="/web/login?redirect=/my" aria-label="Dealer login" title="Dealer login"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+            <a href="/shop?show=search" aria-label="Search collection" aria-haspopup="dialog" data-tool="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16 16 5 5"/></svg></a>
+            <a href="/shop?show=saved" aria-label="Saved designs" data-tool="saved"><svg viewBox="0 0 24 24"><path d="M12 21 3.7 12.4C-2.1 5.9 6.3-.3 12 5.9 17.7-.3 26.1 5.9 20.3 12.4Z"/></svg><b id="count" hidden="hidden"/></a>
+            <a t-if="dealer" href="/shop" class="ic-cta">New order <span>↗</span></a>
+            <a t-else="" href="/shop?show=quote" data-tool="quote" class="ic-cta">Request a quote <span>↗</span></a>
+        </div>
+    </div>
+    <dialog class="ic-finder" aria-labelledby="ic-find-title">
+        <div class="if-top">
+            <h2 id="ic-find-title">Find a design</h2>
+            <button type="button" aria-label="Close search" class="if-close">×</button>
+        </div>
+        <form role="search" action="/shop">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" name="search" aria-label="Design code, door type or finish" placeholder="Try 86, ID06-SD or double bronze" autocomplete="off" enterkeyhint="search"/>
+        </form>
+        <div class="if-examples">
+            <button type="button">ID06-SD</button><button type="button">86 double bronze</button><button type="button">Single white</button>
+        </div>
+        <div class="if-status" role="status"></div>
+        <div class="if-results"></div>
+        <a class="if-all" href="/shop">Browse collection →</a>
+    </dialog>
+</template>
+
+<template id="site_bottom" name="Indigo links">
+    <div class="ic-bottom" role="contentinfo">
+        <div><a href="/" class="ic-signature">Indigo <em>Decors</em></a><p>Decorative door designs.<br/>Crafted in Miami, Florida.</p></div>
+        <div><strong>Explore</strong><a href="/shop">Door collection</a><a href="/page/gallery">Project gallery</a><a href="/page/about">Our story</a></div>
+        <div t-if="request.website._ic_dealer()"><strong>Dealer account</strong><a href="/my">Overview</a><a href="/my/orders">My orders</a><a href="/web/session/logout?redirect=/web/login">Sign out ↗</a></div>
+        <div t-else=""><strong>For dealers</strong><a href="/page/dealer-program">Dealer program</a><a href="/page/dealer-program#apply">Apply now</a><a href="/web/login?redirect=/my">Dealer login ↗</a></div>
+        <div><strong>Get in touch</strong><a href="/contactus">Contact us</a><a href="mailto:sales@indigodecors.com">sales@indigodecors.com</a><a href="tel:+17863022732">+1 786 302 2732</a></div>
+        <small>© Indigo Decors · Indigo Publicity Corp</small>
+    </div>
+</template>
+
+<template id="editorial_layout" inherit_id="website.layout" name="Public Indigo pages" priority="95">
+    <xpath expr="//head" position="inside">
+        <t t-if="request.website._ic_dealer()">
+            <t t-call="indigo_collection.site_assets"/>
+            <link rel="stylesheet" href="/indigo_collection/static/src/dealer.css?v=4"/>
+            <script defer="defer" src="/indigo_collection/static/src/dealer.js?v=2"></script>
+        </t>
+        <t t-elif="request.httprequest.path.rstrip('/') == '/page/gallery' or (request.env.user._is_public() and (request.httprequest.path.rstrip('/') or '/') in ('/','/page/about','/page/dealer-program','/contactus','/contactus-thank-you','/web/login','/web/signup','/web/reset_password'))">
+            <t t-call="indigo_collection.site_assets"/>
+        </t>
+    </xpath>
+    <xpath expr="//main/t[@t-out='0']" position="replace">
+        <t t-set="path" t-value="request.httprequest.path.rstrip('/') or '/'"/>
+        <t t-set="trade" t-value="request.website._ic_dealer()"/>
+        <t t-if="(request.env.user._is_public() or trade) and path in ('/','/page/gallery','/page/about','/page/dealer-program','/contactus','/contactus-thank-you','/web/login','/web/signup','/web/reset_password')">
+            <t t-call="indigo_collection.site_top"/>
+            <div class="ic-page" t-att-data-page="path">
+                <t t-if="path=='/'" t-call="indigo_collection.landing"/>
+                <t t-elif="path=='/page/gallery'" t-call="indigo_collection.portfolio"/>
+                <t t-elif="path=='/page/about'" t-call="indigo_collection.story"/>
+                <t t-elif="path=='/page/dealer-program'">
+                    <t t-call="indigo_collection.trade"/>
+                    <div class="ic-native ic-apply"><t t-out="0"/></div>
+                </t>
+                <t t-elif="path=='/contactus-thank-you'">
+                    <div class="ic-intro"><div class="ic-label">Indigo Decors</div><h1>Thank <em>you.</em></h1><p>Your message has been sent. Our team will be in touch.</p><a class="ic-btn" href="/shop">Explore the collection ↗</a></div>
+                </t>
+                <t t-elif="path=='/contactus'">
+                    <div class="ic-contact">
+                        <div><div class="ic-label">Miami, Florida</div><h1>Get in <em>touch.</em></h1>
+                            <p>Tell us about your entrance, the design you like and where the project is located.</p>
+                            <div class="ic-lines"><a href="tel:+17863022732">+1 786 302 2732 ↗</a><a href="mailto:sales@indigodecors.com">sales@indigodecors.com ↗</a></div>
+                            <img src="/indigo_theme/static/src/img/photo/lifestyle-hallway-door.jpg" alt="Light-filled entrance hallway"/>
+                        </div>
+                        <div class="ic-native ic-message"><h2>Send a message</h2><t t-out="0"/></div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="ic-auth"><div class="ic-access">
+                       <div class="ic-label">Indigo Decors</div>
+                       <h1 t-if="path=='/web/login'">Welcome <em>back.</em></h1>
+                       <h1 t-elif="path=='/web/signup'">Create an <em>account.</em></h1>
+                       <h1 t-else="">Reset <em>password.</em></h1>
+                       <div class="ic-native"><t t-out="0"/></div>
+                    </div><img src="/indigo_theme/static/src/img/gallery/dd-04.jpg" alt="White decorative double doors"/></div>
+                </t>
+            </div>
+            <t t-call="indigo_collection.site_bottom"/>
+        </t>
+        <t t-elif="trade">
+            <t t-call="indigo_collection.site_top"/>
+            <div class="ic-work" t-att-data-route="path">
+                <t t-if="path in ('/my','/my/home')" t-call="indigo_collection.overview"/>
+                <div class="iw-trail" t-if="path.startswith('/shop/')"><a href="/shop">← Collection</a> / New order</div>
+                <t t-out="0"/>
+            </div>
+            <t t-call="indigo_collection.site_bottom"/>
+        </t>
+        <div t-elif="path=='/page/gallery'" class="ic-page" data-page="/page/gallery">
+            <t t-call="indigo_collection.portfolio"/>
+        </div>
+        <t t-else="" t-out="0"/>
+    </xpath>
+</template>
+<template id="installed_projects" name="Indigo installation photographs">
+    <!-- Each entry lists its primary category first. Only the first three appear on the home page. -->
+    <t t-set="installs" t-value="'/indigo_collection/static/src/installed/'"/>
+    <t t-set="archive" t-value="'/indigo_theme/static/src/img/gallery/'"/>
+    <t t-set="projects" t-value="[
+        ('dd', installs+'10-dd-negra-curvas-fachada.jpg', 'Black scrollwork beneath an arched transom', 1254, 1254),
+        ('sd', installs+'07-sd-negra-ovalo-fachada.jpg', 'Black oval design over frosted glass', 941, 1672),
+        ('sl sd', installs+'14-sd-negra-flores-interior.jpg', 'Floral door with a frosted sidelite', 1254, 1254),
+        ('dd', archive+'dd-07.jpg', 'White double doors with interlocking circles', 1086, 1448),
+        ('dd', installs+'09-dd-clara-geometrica-porche.jpg', 'Geometric double doors on a shaded porch', 1254, 1254),
+        ('dd', installs+'16-dd-negra-ovalos-montante-fachada.jpg', 'Double doors with ovals and an arched transom', 1086, 1448),
+        ('sl sd', installs+'15-sd-oscura-ranura-fachada.jpg', 'Single door with two narrow sidelites', 1086, 1448),
+        ('sd', installs+'06-sd-blanca-geometrica-recorte.jpg', 'White angular design seen from inside', 941, 1672),
+        ('dd', installs+'02-dd-negra-geometrica-interior.jpg', 'Black rectangular design over frosted glass', 1254, 1254),
+        ('dd', archive+'dd-06.jpg', 'Black double doors with a symmetrical leaf pattern', 1086, 1448),
+        ('dd', archive+'sl-03.jpg', 'Double doors with scrollwork and a curved transom', 857, 1836),
+        ('dd', archive+'dd-10.jpg', 'White double doors with a gold circular detail', 1086, 1448)
+    ]"/>
+    <t t-if="not request.website._ic_has_installations(projects)" t-set="projects" t-value="[
+        projects[3],
+        ('sd', archive+'sd-06.jpg', 'White single door with intersecting arcs', 787, 1400),
+        ('sl sd', archive+'sd-07.jpg', 'Horizontal glass panels with two sidelites', 787, 1400),
+        projects[9], projects[10], projects[11]
+    ]"/>
+    <t t-foreach="projects if in_gallery else projects[:3]" t-as="project">
+        <t t-set="enhanced" t-value="project[1] if project[1] in (archive+'sd-06.jpg', archive+'sd-07.jpg') else installs + 'retouched/' + project[1].split('/')[-1].rsplit('.', 1)[0] + '.webp'"/>
+        <button t-if="in_gallery" type="button" t-att-data-kind="project[0]">
+            <img loading="lazy" t-att-src="enhanced" t-att-data-original="project[1]" t-att-alt="project[2]" t-att-width="project[3]" t-att-height="project[4]"/><span aria-hidden="true">↗</span>
+        </button>
+        <a t-else="" t-att-href="'/page/gallery?group=' + project[0].split()[0]">
+            <img loading="lazy" t-att-src="enhanced" t-att-alt="project[2]"/>
+            <span><t t-out="{'dd':'Double doors','sd':'Single doors','sl':'Sidelites'}[project[0].split()[0]]"/> ↗</span>
+        </a>
+    </t>
+</template>
+<template id="landing" name="Indigo home">
+    <link rel="stylesheet" href="/indigo_collection/static/src/home.css?v=3"/>
+    <script defer="defer" src="/indigo_collection/static/src/home.js?v=1"></script>
+    <div class="id-home">
+        <div class="id-opening">
+            <div class="id-lead">
+                <div class="ic-label">Decorative doors · Miami</div>
+                <h1>A signature<br/><em>entrance.</em></h1>
+                <p>Custom metalwork and glass for Florida homes.</p>
+                <div class="ic-buttons">
+                    <a class="ic-btn" href="/shop">Explore the collection <span>↗</span></a>
+                    <button data-film="studio" class="id-watch"><span>▶</span> Our film · 0:36</button>
+                </div>
+            </div>
+            <div class="id-pair">
+                <div t-foreach="[('day','Daylight'),('night','After dark')]" t-as="shot">
+                    <video muted="muted" playsinline="playsinline" loop="loop" preload="none" t-att-aria-label="shot[1] + ' door visualization'"
+                        t-att-poster="'/indigo_collection/static/src/films/'+shot[0]+'.jpg'"
+                        t-att-data-file="'/indigo_collection/static/src/films/'+shot[0]+'.mp4'"></video>
+                    <span t-out="shot[1]"/>
+                </div>
+                <button class="id-motion" aria-label="Play videos">▶</button>
+            </div>
+        </div>
+        <div class="ic-block id-types">
+            <div class="ic-label">The collection</div>
+            <div class="ic-heading"><h2>Find your <em>door.</em></h2><a href="/shop">All designs ↗</a></div>
+            <div class="ic-cards">
+                <a t-foreach="[('sd-04','Single doors','/shop?type=SD'),('dd-01','Double doors','/shop?type=DD'),('sl-01','Sidelites','/page/gallery?group=sl'),('dd-04','Custom design','/contactus')]" t-as="item" t-att-href="item[2]">
+                    <div><img loading="lazy" t-att-src="'/indigo_theme/static/src/img/gallery/'+item[0]+'.jpg'" t-att-alt="item[1]"/></div>
+                    <span><t t-out="item[1]"/> <i>↗</i></span>
+                </a>
+            </div>
+        </div>
+        <t t-set="selection" t-value="request.website._indigo_home_selection()"/>
+        <div class="ic-block id-picks" t-if="selection">
+            <div class="ic-label">From the catalog</div>
+            <div class="ic-heading"><h2>Choose a <em>finish.</em></h2><a href="/shop">Browse the collection ↗</a></div>
+            <div class="id-products">
+                <div t-foreach="selection" t-as="door" class="id-product">
+                    <t t-set="url" t-value="door['url']+'?type='+door['type']+'&amp;color='"/>
+                    <a t-att-href="url+door['color']" class="id-frame">
+                        <img loading="lazy" t-att-src="door['sources'][door['color']]" t-att-alt="door['code']+' · '+door['color']"/>
+                    </a>
+                    <div class="id-options">
+                        <a t-att-href="url+door['color']" t-out="door['code']"/>
+                        <div>
+                            <button t-foreach="door['sources']" t-as="tone" t-if="tone != 'original'"
+                                t-att-data-tone="tone" t-att-data-src="door['sources'][tone]" t-att-data-link="url+tone"
+                                t-att-aria-label="door['code']+' · '+tone.replace('_',' ')" t-att-aria-pressed="'true' if tone==door['color'] else 'false'"/>
+                        </div>
+                    </div>
+                    <small><t t-out="'Double door' if door['type']=='DD' else 'Single door'"/> · <span t-out="door['color'].replace('_',' ')"/></small>
+                </div>
+            </div>
+        </div>
+        <div class="ic-block id-installed">
+            <div class="ic-label">Inspiration</div>
+            <div class="ic-heading"><h2>See it <em>installed.</em></h2><a href="/page/gallery">View all projects ↗</a></div>
+            <div class="id-mosaic">
+                <t t-call="indigo_collection.installed_projects"><t t-set="in_gallery" t-value="False"/></t>
+            </div>
+        </div>
+        <div class="ic-split id-studio">
+            <button data-film="transform" aria-label="Watch the transformation film">
+                <img loading="lazy" src="/indigo_theme/static/src/img/photo/workshop-craftsman-side.jpg" alt="Finishing a metal panel by hand"/>
+                <span>▶　Watch the transformation　·　0:32</span>
+            </button>
+            <div><div class="ic-label">Inside the workshop</div><h2>From a sketch<br/>to your <em>door.</em></h2>
+                <p>Follow a panel through our Miami workshop, from the first cut to the final checks before installation.</p>
+                <a class="ic-btn" href="/page/about">Our story ↗</a>
+            </div>
+        </div>
+        <div class="ic-block id-steps">
+            <div class="ic-label">How it works</div><h2>From catalog to <em>installation.</em></h2>
+            <div class="ic-perks">
+                <div><small>01</small><h3>Save a design</h3><p>Pick the doors you like and save your favorite finishes with the heart icon.</p></div>
+                <div><small>02</small><h3>Get a quote</h3><p>Share your selections with your dealer to confirm dimensions, pricing and timing.</p></div>
+                <div><small>03</small><h3>In the workshop</h3><p>Our team cuts the pattern, smooths the edges and applies the finish you chose.</p></div>
+                <div><small>04</small><h3>Installation</h3><p>We coordinate with your dealer to fit the decorative panels at your home.</p></div>
+            </div>
+            <div class="ic-buttons"><a t-if="trade" class="ic-btn" href="/shop">Start an order ↗</a><a t-else="" class="ic-btn" href="/shop?show=quote">Prepare a quote request ↗</a><a href="/contactus">Contact us →</a></div>
+        </div>
+        <div class="ic-hero id-pros">
+            <div class="ic-label">Dealer program</div><h2>Bring Indigo to<br/>your <em>showroom.</em></h2>
+            <p>Trade pricing, co-branded materials and project tracking for Florida door professionals.</p>
+            <div class="ic-buttons"><a class="ic-btn" href="/page/dealer-program">Explore the program ↗</a><a t-if="trade" href="/my">Dealer workspace →</a><a t-else="" href="/web/login?redirect=/my">Dealer login →</a></div>
+        </div>
+        <dialog class="id-cinema" aria-label="Indigo Decors film">
+            <button aria-label="Close film">×</button>
+            <video controls="controls" playsinline="playsinline" preload="none"></video>
+        </dialog>
+    </div>
+</template>
+<template id="invite" name="Indigo invitation">
+    <div class="ic-invite"><h2>Work with <em>Indigo.</em></h2><a class="ic-btn" href="/page/dealer-program">For dealers ↗</a></div>
+</template>
+<template id="portfolio" name="Installations">
+    <div class="ic-intro"><div class="ic-label">Inspiration</div><h1>Project <em>gallery.</em></h1><p>Explore our Florida installations. Where a photo has been enhanced with AI, you can compare it with the original.</p></div>
+    <div class="ic-album">
+        <div class="ic-sort">
+            <button t-foreach="[('all','All projects'),('sd','Single'),('dd','Double'),('sl','Sidelites')]" t-as="category_option" t-att-data-group="category_option[0]" t-att-aria-pressed="'true' if category_option_first else 'false'" t-out="category_option[1]"/>
+        </div>
+        <div class="ic-photos">
+            <t t-call="indigo_collection.installed_projects"><t t-set="in_gallery" t-value="True"/></t>
+        </div>
+    </div>
+    <dialog class="ic-view" aria-label="Installation viewer">
+        <button aria-label="Close" data-step="0">×</button>
+        <section class="ic-versions" role="group" aria-label="Photo version">
+            <button type="button" data-version="enhanced" aria-pressed="true">AI enhanced</button>
+            <button type="button" data-version="original" aria-pressed="false">Original</button>
+        </section>
+        <img alt=""/>
+        <div><button aria-label="Previous" data-step="-1">←</button><span aria-live="polite"></span><button aria-label="Next" data-step="1">→</button></div>
+    </dialog>
+    <div class="ic-invite"><h2>Inspired by a <em>project?</em></h2><a class="ic-btn" href="/shop">Explore the collection ↗</a></div>
+</template>
+<template id="story" name="Indigo story">
+    <div class="ic-hero ic-about"><div class="ic-label">Our story</div><h1>Crafted in <em>Miami.</em></h1><p>Inside the workshop behind our decorative doors.</p></div>
+    <div class="ic-block ic-editorial"><div><div class="ic-label">Our approach</div><h2>Drawing with<br/><em>light and metal.</em></h2></div>
+    <div><p>Every entrance has its own proportions. A few sweeping lines can open up a narrow doorway. A mirrored pattern can bring a pair of doors together.</p>
+    <p>We work with dealers across Florida to translate those ideas into decorative panels. Together we review the glass, hardware and finish before the first cut.</p></div></div>
+    <div class="ic-split"><img loading="lazy" src="/indigo_theme/static/src/img/photo/workshop-cnc-cutting.jpg" alt="Cutting a metal pattern in Miami"/>
+    <div><div class="ic-label">The process</div><h2>Precision cut.<br/><em>Hand finished.</em></h2><p>In our Miami workshop, we cut each pattern, smooth the edges and apply the selected finish. Our team coordinates installation with your dealer.</p><a class="ic-btn" href="/page/gallery">See installed projects ↗</a></div></div>
+    <t t-call="indigo_collection.invite"/>
+</template>
+<template id="trade" name="Dealer introduction">
+    <div class="ic-hero ic-trade"><div class="ic-label">Trade program</div><h1>For <em>dealers.</em></h1>
+        <p>Bring Miami-made decorative doors to your showroom.</p>
+        <div class="ic-buttons"><a t-if="trade" class="ic-btn" href="/my">Dealer workspace ↗</a><t t-else=""><a class="ic-btn" href="#apply">Apply now ↘</a><a href="/web/login?redirect=/my">Dealer login ↗</a></t></div>
+    </div>
+    <div class="ic-block" id="trade-benefits">
+        <div class="ic-label">Member benefits</div><h2>Support at <em>every step.</em></h2>
+        <div class="ic-perks">
+          <div><small>01</small><h3>Project pricing</h3><p>Review trade pricing and lead times for each custom quote.</p></div>
+          <div><small>02</small><h3>Showroom materials</h3><p>Help clients compare designs with co-branded sales materials.</p></div>
+          <div><small>03</small><h3>Order tracking</h3><p>Follow progress in the dealer portal and reach your account manager in Miami.</p></div>
+        </div>
+    </div>
+</template>
+</odoo>

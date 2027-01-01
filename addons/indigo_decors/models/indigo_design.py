@@ -61,8 +61,21 @@ class IndigoDesign(models.Model):
         string="Tipo de puerta",
     )
     image = fields.Image(string="Imagen", max_width=1024, max_height=1024)
+    catalog_cover_id = fields.Many2one("ir.attachment", copy=False, ondelete="set null",
+                                       string="Catalog cover")
     description = fields.Text(string="Descripcion", translate=True)
     active = fields.Boolean(default=True)
+
+    def catalog_default_finish(self):
+        """Default for the selected design only, never override a shopper's color."""
+        self.ensure_one()
+        att = self.catalog_cover_id
+        if att and att.res_model == self._name and att.res_id == self.id and not att.res_field:
+            from .indigo_catalog_draft import _finish
+            color = _finish(att.name)
+            if color in ("white", "black", "bronze", "bronze_eco"):
+                return color
+        return "black"
 
     # ---------- Catalog origin ----------
     # Marks which catalog a design comes from. Lets the operator filter

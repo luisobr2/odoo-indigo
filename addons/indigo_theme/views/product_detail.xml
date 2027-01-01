@@ -42,7 +42,7 @@
                 <t t-set="indigo_pdp_f" t-value="product.env['website'].get_current_website().indigo_shop_filters()"/>
                 <t t-set="indigo_pdp_ift" t-value="[f for f in product.sudo().indigo_family_types() if f['door_type'] == indigo_pdp_f['type']]"/>
                 <t t-set="indigo_pdp_design" t-value="indigo_pdp_ift[0]['design_id'] if indigo_pdp_ift else product.indigo_design_id.id"/>
-                <t t-set="indigo_pdp_color" t-value="indigo_pdp_f['color'] or 'black'"/>
+                <t t-set="indigo_pdp_color" t-value="indigo_pdp_f['color'] or product.sudo().indigo_design_id.browse(indigo_pdp_design).catalog_default_finish()"/>
                 <!-- ?type= mirrors the grid card image so CUSTOM (SD & DD share one
                      design) resolves the right photo; harmless for standard designs
                      (the design_id already encodes the type). -->
@@ -354,7 +354,7 @@
                                 <select id="indigo_preview_color" class="form-select" data-indigo-spec="color"
                                         t-att-data-indigo-design="preview_design.id">
                                     <option t-foreach="choices" t-as="finish" t-att-value="finish"
-                                            t-att-selected="'selected' if finish == (filters['color'] or 'black') else None"
+                                            t-att-selected="'selected' if finish == (filters['color'] or preview_design.catalog_default_finish()) else None"
                                             t-out="{'black':'Black','white':'White','bronze':'Bronze','bronze_eco':'Bronze ECO'}[finish]"/>
                                 </select>
                                 <!-- Odoo replaces the carousel after its initial variant RPC.

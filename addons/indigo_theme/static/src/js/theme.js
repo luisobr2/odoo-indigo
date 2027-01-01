@@ -305,8 +305,9 @@
         // Delegated on `document` on purpose: Odoo's lazy frontend bundle
         // re-renders the product form after load, dropping any listener bound
         // directly to a <select>. The elements are looked up at change-time so
-        // it also survives the carousel re-rendering. Preload first and swap
-        // only on success, so a missing photo leaves the current image intact.
+        // it also survives the carousel re-rendering. Let the browser cancel
+        // obsolete requests on the visible image when selections change.
+        var doorPhotoObserver;
         function indigoUpdateDoorImage() {
             var colorSel = document.querySelector('[data-indigo-spec="color"]');
             if (!colorSel) return; // color/finish is a native variant here
@@ -345,14 +346,23 @@
             var typeVal = (typeSel && typeSel.value) ? typeSel.value : '';
             var url = '/indigo/door_image/' + designId + '/' + color
                     + (typeVal ? '?type=' + encodeURIComponent(typeVal) : '');
-            var probe = new Image();
-            probe.onload = function () {
-                mainImg.src = url;
-                if (mainImg.hasAttribute('data-zoom-image')) {
-                    mainImg.setAttribute('data-zoom-image', url);
-                }
-            };
-            probe.src = url;
+            // website_sale can replace the whole carousel with the initial
+            // variant after a dealer has already changed type or finish.
+            var gallery = mainImg.closest('#product_detail');
+            if (gallery && !doorPhotoObserver) {
+                doorPhotoObserver = new MutationObserver(function () {
+                    indigoUpdateDoorImage();
+                });
+                doorPhotoObserver.observe(gallery, {
+                    subtree: true, childList: true, attributes: true, attributeFilter: ['src']
+                });
+            }
+            if (mainImg.getAttribute('src') === url) return;
+            if (mainImg.hasAttribute('data-zoom-image')) {
+                mainImg.setAttribute('data-zoom-image', url);
+            }
+            mainImg.alt = (typeVal + ' · ' + color).trim();
+            mainImg.src = url;
         }
         // Update the product title (nomenclature) + dealer price when the door
         // type changes. Each door-type <option> carries data-name (e.g. ID01-SD

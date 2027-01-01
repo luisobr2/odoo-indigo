@@ -91,6 +91,40 @@ class TestCatalogDraft(TransactionCase):
         with self.assertRaises(ValidationError):
             self.D.catalog_save(other["draft_id"], did, other["sha256"])
 
+    def test_family_configuration_and_cover(self):
+        original = self.stage()
+        first = self.D.catalog_save(original["draft_id"], 0, original["sha256"], True)
+        did = first["design_id"]
+        before = self.D.catalog_status(self.code)
+        self.assertEqual(before["allowed_colors"], "black,white,bronze")
+        self.assertEqual(before["cover_id"], first["attachment_id"])
+        self.assertIn("type=DD", before["product_path"])
+        white = self.D.catalog_stage(self.code, "white", photo("white"))
+        add = self.D.catalog_save(white["draft_id"], did, white["sha256"])
+        with self.assertRaises(ValidationError):
+            self.D.catalog_configure(self.code, before["revision"], ["black"])
+        status = self.D.catalog_status(self.code)
+        self.assertEqual(status["cover_id"], before["cover_id"])
+        for colors in ([], ["gray"], ["black", "black"], ["white"]):
+            with self.assertRaises(ValidationError):
+                self.D.catalog_configure(self.code, status["revision"], colors)
+        other = self.code[:-2] + "SD"
+        source = self.D.catalog_stage(other, "black", photo(size=(45, 100)))
+        companion = self.D.catalog_save(source["draft_id"], 0, source["sha256"], True)
+        status = self.D.catalog_status(self.code)
+        self.assertTrue(status["published"])
+        self.assertTrue(self.D.catalog_status(other)["published"])
+        with self.assertRaises(ValidationError):
+            self.D.catalog_cover(did, companion["attachment_id"])
+        with self.assertRaises(AccessError):
+            self.D.with_user(self.cnc).catalog_cover(did, first["attachment_id"])
+        final = self.D.catalog_configure(self.code, status["revision"], ["white", "black"], add["attachment_id"])
+        self.assertEqual(final["allowed_colors"], "white,black")
+        self.assertEqual(final["cover_id"], add["attachment_id"])
+        self.assertEqual(self.Design.browse(did).catalog_default_finish(), "white")
+        self.assertEqual(len(final["photos"]), 2)
+        self.assertEqual(self.D.catalog_status(other)["cover_id"], companion["attachment_id"])
+
     def test_failed_not_retried(self):
         first = self.stage()
         job = self.D.catalog_generate(first["draft_id"], "bronze")["draft_id"]

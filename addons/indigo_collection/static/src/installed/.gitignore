@@ -1,0 +1,3 @@
+# Keep the local dealer photo set out of release builds.
+/*.jpg
+/retouched/[0-9]*.webp
