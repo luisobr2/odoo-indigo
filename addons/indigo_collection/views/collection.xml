@@ -3,17 +3,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title><t t-out="detail or 'Door Collection'"/> — Indigo Decors</title>
+<title t-out="seo['title']"/>
+<meta name="description" t-att-content="seo['description']"/>
+<link rel="canonical" t-att-href="seo['canonical']"/>
+<meta t-foreach="seo['opengraph_meta'].items()" t-as="tag" t-att-property="tag[0]" t-att-content="tag[1]"/>
+<meta t-foreach="seo['twitter_meta'].items()" t-as="tag" t-att-name="tag[0]" t-att-content="tag[1]"/>
+<meta t-if="not request.website.is_public_user() or search or request.httprequest.args.get('show')" name="robots" content="noindex,follow"/>
 <meta t-if="not request.website._ic_dealer()" name="indigo-quote-csrf" t-att-content="request.csrf_token()"/>
-<link rel="stylesheet" href="/indigo_collection/static/src/style.css?v=2"/>
+<link rel="stylesheet" href="/indigo_collection/static/src/style.css?v=3"/>
 <t t-call="indigo_collection.site_assets"/>
-<script src="/indigo_collection/static/src/app.js?v=3" defer="defer"></script>
+<script src="/indigo_collection/static/src/app.js?v=4" defer="defer"></script>
 </head>
 <t t-set="dealer" t-value="request.website._ic_dealer()"/>
 <body t-att-class="'trade' if dealer else ''">
 <t t-call="indigo_collection.site_top"/>
 <main t-att-data-catalog="data" t-att-data-detail="detail">
-<section id="design" class="wrap" hidden="hidden"></section>
+<section id="design" class="wrap" t-att-hidden="not detail">
+    <t t-if="detail">
+        <a href="/shop" class="textlink">← Door Collection</a>
+        <div class="detail">
+            <div class="stage"><img class="ic-preview" t-att-src="seo['photo']" t-att-alt="seo['alt']"/></div>
+            <div class="pad"><h1 t-out="seo['title'].split(' | ')[0]"/><p t-out="seo['description']"/></div>
+        </div>
+    </t>
+</section>
 <section t-if="dealer" class="wrap trade-hero">
     <div><div class="kicker">Dealer collection · <t t-out="request.env.user.name"/></div>
         <h1>New <em>order</em></h1>
@@ -21,11 +34,11 @@
     </div>
     <a t-if="request.env.user.partner_id.is_indigo_dealer" href="/my/order/new">Multi-design order ↗</a>
 </section>
-<section class="banner wrap" aria-label="Featured installations" t-else="">
+<section class="banner wrap" aria-label="Featured installations" t-else="" t-att-hidden="bool(detail)">
 <div class="scene" id="scene"></div>
 <div class="copy">
 <div class="kicker">Made in Miami</div>
-<h1>Door <em>Collection</em></h1>
+<h1 t-if="not detail">Door <em>Collection</em></h1>
 <p>Signature metalwork and decorative glass, made to order.</p>
 <div class="slides"><button data-do="prev" aria-label="Previous installation" data-icon="left"></button><button data-do="next" aria-label="Next installation" data-icon="right"></button>
 <span id="slideNum" aria-live="polite">01</span><i><b id="progress"></b></i><span>03</span></div>

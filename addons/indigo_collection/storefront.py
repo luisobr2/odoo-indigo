@@ -10,6 +10,7 @@ from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.addons.indigo_decors.controllers.website_sale_custom import IndigoNoCart, _current_dealer
+from .seo import metadata
 
 
 _FINISHES = ("black", "white", "bronze", "bronze_eco")
@@ -126,6 +127,11 @@ class Website(models.Model):
             item = by_code.get(code)
             if item and item["family"] not in seen:
                 seen.add(item["family"])
+                # Only the four homepage tiles need smaller versions.
+                item["sources"] = {
+                    color: url + "&preview=home" if url.startswith("/indigo/door_image/") else url
+                    for color, url in item["sources"].items()
+                }
                 selection.append(item)
                 if len(selection) == 4:
                     break
@@ -204,7 +210,7 @@ class Collection(IndigoNoCart):
                                      if item["code"] == product.sudo().indigo_design_id.code), family[0])
                 response = request.render("indigo_collection.collection", {
                     "data": json.dumps(rows), "rows": rows, "search": "",
-                    "detail": selected["code"],
+                    "detail": selected["code"], "seo": metadata(product.website_url, selected),
                 })
                 response.headers["Cache-Control"] = "private, no-store"
                 return response
@@ -219,6 +225,7 @@ class Collection(IndigoNoCart):
             if rows:
                 response = request.render("indigo_collection.collection", {
                     "data": json.dumps(rows), "rows": rows, "search": search, "detail": "",
+                    "seo": metadata("/shop"),
                 })
                 response.headers["Cache-Control"] = "private, no-store"
                 return response

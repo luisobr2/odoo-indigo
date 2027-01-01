@@ -137,7 +137,7 @@ function detail(d,color,inline=false){
  const types=[...doors.values()].filter(x=>x.family===d.family).sort((a,b)=>b.type.localeCompare(a.type))
  const html=`<div class="detail"><div class="stage">${product(d,color)}<button class="zoom" data-do="zoom" aria-label="Enlarge photo">${icon('expand')}</button></div>
  <div class="pad"><div class="kicker">${d.style} series</div>
- <div class="row"><h2>${d.code}</h2>${heart(d)}</div>
+ <div class="row">${inline?`<h1>${d.code}</h1>`:`<h2>${d.code}</h2>`}${heart(d)}</div>
  <p>Decorative metalwork over frosted glass.</p>
  <h3>Door type</h3><div class="pair">${types.map(x=>`<button data-variant="${x.code}" aria-pressed="${d.type===x.type}">${icon(x.type==='SD'?'single':'double')}${names[x.type]}</button>`).join('')}</div>
  <h3>Finish &nbsp;·&nbsp; ${title(color)}</h3>${chips(d,color)}
@@ -149,7 +149,7 @@ function detail(d,color,inline=false){
   $('#design').hidden=false
   $('.banner').hidden=true
   $('#design').innerHTML='<a href="/shop" class="textlink">← Door Collection</a>'+html
-  document.title=d.code+' — Indigo Decors'
+  if(!document.title.startsWith(d.code+' '))document.title=d.code+' '+title(names[d.type])+' Design | Indigo Decors'
   const url=new URL(location.href)
   url.searchParams.set('type',d.type)
   url.searchParams.set('color',color)

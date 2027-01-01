@@ -29,8 +29,6 @@
         badge.hidden = !n
         badge.parentElement.classList.toggle('active', !!n)
     } catch {}
-    const title = page.querySelector('h1')
-    if (title) document.title = title.innerText.replace(/\s+/g,' ').trim() + ' | Indigo Decors'
 })()
 
 function setupGallery(page, viewer) {

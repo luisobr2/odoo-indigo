@@ -147,7 +147,12 @@ class IndigoDesignImage(http.Controller):
             att = Att.search(base + [("res_field", "=", "image")], limit=1)
         if not att or not att.datas:
             return request.not_found()
-        response = Stream.from_attachment(att).get_response()
+        if kw.get("preview") == "home":
+            stream = request.env["ir.binary"].sudo()._get_image_stream_from(
+                att, width=640, height=640, crop=False)
+        else:
+            stream = Stream.from_attachment(att)
+        response = stream.get_response()
         response.headers["Cache-Control"] = "public, max-age=3600"
         return response
 

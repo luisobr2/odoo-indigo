@@ -3,7 +3,7 @@
     <link rel="stylesheet" href="/indigo_collection/static/src/site.css?v=5"/>
     <link rel="stylesheet" href="/indigo_collection/static/src/finder.css?v=1"/>
     <script defer="defer" src="/indigo_collection/static/src/finder.js?v=1"></script>
-    <script defer="defer" src="/indigo_collection/static/src/site.js?v=5"></script>
+    <script defer="defer" src="/indigo_collection/static/src/site.js?v=6"></script>
 </template>
 
 <template id="site_top" name="Indigo navigation">
@@ -64,6 +64,23 @@
 </template>
 
 <template id="editorial_layout" inherit_id="website.layout" name="Public Indigo pages" priority="95">
+    <xpath expr="//head/t[@t-set='x_icon']" position="after">
+        <t t-set="ic_seo" t-value="request.website._ic_page_metadata()"/>
+        <t t-if="ic_seo" t-set="title" t-value="ic_seo['title']"/>
+    </xpath>
+    <xpath expr="//head/t[@t-set='website_meta']" position="after">
+        <t t-if="ic_seo" t-set="website_meta" t-value="ic_seo"/>
+    </xpath>
+    <xpath expr="//head/t[@t-set='meta_description']" position="after">
+        <t t-if="ic_seo" t-set="meta_description" t-value="ic_seo['description']"/>
+        <script t-if="ic_seo and ic_seo.get('schema')" type="application/ld+json"><t t-out="ic_seo['schema']"/></script>
+    </xpath>
+    <xpath expr="//head/link[@rel='canonical']" position="attributes">
+        <attribute name="t-att-href">ic_seo['canonical'] if ic_seo else website._get_canonical_url(canonical_params=canonical_params)</attribute>
+    </xpath>
+    <xpath expr="//head/meta[@name='robots']" position="attributes">
+        <attribute name="t-if" add="request.httprequest.path.rstrip('/') in ('/web/login','/web/signup','/web/reset_password','/website/info')" separator=" or "/>
+    </xpath>
     <xpath expr="//head" position="inside">
         <t t-if="request.website._ic_dealer()">
             <t t-call="indigo_collection.site_assets"/>
@@ -85,7 +102,8 @@
                 <t t-elif="path=='/page/about'" t-call="indigo_collection.story"/>
                 <t t-elif="path=='/page/dealer-program'">
                     <t t-call="indigo_collection.trade"/>
-                    <div class="ic-native ic-apply"><t t-out="0"/></div>
+                    <t t-set="application"><t t-out="0"/></t>
+                    <div class="ic-native ic-apply"><t t-out="website._ic_embedded_form(application)"/></div>
                 </t>
                 <t t-elif="path=='/contactus-thank-you'">
                     <div class="ic-intro"><div class="ic-label">Indigo Decors</div><h1>Thank <em>you.</em></h1><p>Your message has been sent. Our team will be in touch.</p><a class="ic-btn" href="/shop">Explore the collection ↗</a></div>
@@ -97,7 +115,8 @@
                             <div class="ic-lines"><a href="tel:+17863022732">+1 786 302 2732 ↗</a><a href="mailto:sales@indigodecors.com">sales@indigodecors.com ↗</a></div>
                             <img src="/indigo_theme/static/src/img/photo/lifestyle-hallway-door.jpg" alt="Light-filled entrance hallway"/>
                         </div>
-                        <div class="ic-native ic-message"><h2>Send a message</h2><t t-out="0"/></div>
+                        <t t-set="contact_form"><t t-out="0"/></t>
+                        <div class="ic-native ic-message"><h2>Send a message</h2><t t-out="website._ic_embedded_form(contact_form)"/></div>
                     </div>
                 </t>
                 <t t-else="">
@@ -169,7 +188,7 @@
         <div class="id-opening">
             <div class="id-lead">
                 <div class="ic-label">Decorative doors · Miami</div>
-                <h1>A signature<br/><em>entrance.</em></h1>
+                <h1>A signature <br/><em>entrance.</em></h1>
                 <p>Custom metalwork and glass for Florida homes.</p>
                 <div class="ic-buttons">
                     <a class="ic-btn" href="/shop">Explore the collection <span>↗</span></a>

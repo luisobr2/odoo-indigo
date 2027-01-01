@@ -108,6 +108,9 @@ nav,.desktop{display:none!important}.mobile{display:flex!important}header{height
 #design .stage{max-height:680px}
 #design .textlink{margin-top:24px;text-decoration:none}
 #design .pad{min-width:0}
+#design h1{margin:0;font-size:clamp(42px,4.2vw,76px)}
+#design .ic-preview{width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){#design h1{font-size:40px}}
 #content .save{flex-shrink:0}
 #content h2{overflow-wrap:anywhere}
 #content .quote-form{padding:38px 36px 30px}
